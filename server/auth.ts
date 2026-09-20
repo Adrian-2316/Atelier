@@ -5,6 +5,7 @@ import { HttpError } from './http.ts'
 
 const derive = promisify(scrypt) as (password: string, salt: Buffer, length: number) => Promise<Buffer>
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
+/** How long a sign-in lasts before it expires. */
 export const SESSION_DAYS = 60
 
 export class Auth {
