@@ -56,6 +56,7 @@ export class Devices {
   stop() { this.timers.forEach(clearInterval) }
 
   list(): Device[] { return [...this.devices.values()] }
+  /** Returns the device with this id, or throws a 404. */
   get(id: string): Device {
     const d = this.devices.get(id)
     if (!d) throw new HttpError(404, 'That device no longer exists.')
