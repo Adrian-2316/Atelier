@@ -1,5 +1,6 @@
 import type { ChatItem, Command, Device, Discovered, HomeSnapshot, Plan, Floor, Status } from '../../shared/types.ts'
 
+/** A failed request. A status of 0 means the server could not be reached. */
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) { super(message); this.status = status }
