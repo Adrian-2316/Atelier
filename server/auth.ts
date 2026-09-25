@@ -68,6 +68,7 @@ export class Auth {
     return token
   }
 
+  /** The signed-in user for a session token, or null if it is missing, unknown or expired. */
   user(token: string | undefined): { id: number; name: string } | null {
     if (!token) return null
     return (this.db.prepare('select u.id, u.name from sessions s join users u on u.id = s.user_id where s.token_hash = ? and s.expires > ?')
