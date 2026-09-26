@@ -134,6 +134,7 @@ export class Devices {
     return this.db.prepare('select at, value from readings where device_id = ? and at > ? order by at').all(id, Date.now() - hours * 3_600_000) as unknown as { at: number; value: number }[]
   }
 
+  /** Checks a command, then runs it on the simulator or through Home Assistant. */
   async command(id: string, input: unknown): Promise<Device> {
     const d = this.get(id)
     const c: Command = checkCommand(d, input)
