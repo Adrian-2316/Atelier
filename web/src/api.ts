@@ -6,6 +6,7 @@ export class ApiError extends Error {
   constructor(status: number, message: string) { super(message); this.status = status }
 }
 
+/** Sends a JSON request to the server and throws an ApiError if it fails. */
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   let res: Response
   try {
