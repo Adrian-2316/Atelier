@@ -26,7 +26,7 @@ hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 0.5rem 0
 small { font-size: 0.875rem; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
-button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-weight: 500; cursor: pointer; }
+button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font-weight: 500; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--ink); }
 button:disabled { opacity: 0.5; cursor: default; }
 :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
@@ -35,7 +35,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .quiet, .link { background: none; border-color: transparent; }
 .link { min-height: 0; padding: 0; color: var(--green); text-decoration: underline; text-underline-offset: 0.2em; }
 label { display: grid; gap: 0.3rem; font-size: 0.9375rem; font-weight: 500; }
-input:not([type='range'], [type='file']), select, textarea { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 1rem; font-weight: 400; }
+input:not([type='range'], [type='file']), select, textarea { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font-size: 1rem; font-weight: 400; }
 textarea { resize: vertical; }
 ::placeholder { color: var(--soft); opacity: 1; }
 form { display: grid; gap: 1rem; justify-items: start; }
@@ -96,8 +96,8 @@ nav button[aria-current] { color: var(--ink); background: var(--tint); }
 .map-tools { position: absolute; right: 0.75rem; bottom: 0.75rem; display: grid; }
 .map-tools button { display: grid; place-items: center; width: 2.75rem; padding: 0; border-radius: 0; margin-top: -1px; }
 .map-tools button:hover, .map-tools button:focus-visible { z-index: 1; }
-.map-tools button:first-child { border-radius: 6px 6px 0 0; }
-.map-tools button:last-child { border-radius: 0 0 6px 6px; }
+.map-tools button:first-child { border-radius: 8px 8px 0 0; }
+.map-tools button:last-child { border-radius: 0 0 8px 8px; }
 .floors { position: absolute; left: 0.75rem; bottom: 0.75rem; display: grid; }
 .floors button, .choice button { border-radius: 0; margin: 0 0 -1px; }
 .floors button[aria-pressed='true'], .choice button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
@@ -156,7 +156,7 @@ figcaption { padding-top: 0.25rem; color: var(--soft); font-size: 0.875rem; }
 .settings section > form, .settings section > label { width: 100%; }
 .reader { justify-items: stretch; }
 .reader > button { justify-self: start; }
-.drop { min-height: 11rem; place-items: center; align-content: center; padding: 1rem; border: 2px dashed var(--soft); border-radius: 6px; background: var(--paper); text-align: center; cursor: pointer; }
+.drop { min-height: 11rem; place-items: center; align-content: center; padding: 1rem; border: 2px dashed var(--soft); border-radius: 8px; background: var(--paper); text-align: center; cursor: pointer; }
 .drop span { display: grid; font-weight: 400; color: var(--soft); }
 .drop strong { color: var(--ink); font-size: 1.125rem; font-weight: 600; }
 .drop img { max-width: 100%; max-height: 20rem; }
@@ -223,8 +223,8 @@ figcaption { padding-top: 0.25rem; color: var(--soft); font-size: 0.875rem; }
   .room-label { font-size: 0.75rem; padding: 0 0.25rem; }
   .map-tools { grid-auto-flow: column; }
   .map-tools button { margin: 0 0 0 -1px; }
-  .map-tools button:first-child { border-radius: 6px 0 0 6px; }
-  .map-tools button:last-child { border-radius: 0 6px 6px 0; }
+  .map-tools button:first-child { border-radius: 8px 0 0 8px; }
+  .map-tools button:last-child { border-radius: 0 8px 8px 0; }
   .page { padding-top: max(1.25rem, env(safe-area-inset-top)); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
