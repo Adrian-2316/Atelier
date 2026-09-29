@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { summary } from '../shared/devices.ts'
+import { checkCommand, CommandError, summary } from '../shared/devices.ts'
 
 test('a device is summed up in one short line', () => {
   // Brightness is only mentioned for lights that can be dimmed.
@@ -10,4 +10,12 @@ test('a device is summed up in one short line', () => {
   assert.equal(summary('lock', { online: true, locked: false }), 'Unlocked')
   // Offline wins over whatever was last reported.
   assert.equal(summary('light', { online: false, on: true }), 'Offline')
+})
+
+test('commands are rounded to whole percentages, and refused for offline devices', () => {
+  const lamp = { name: 'Lamp', kind: 'light' as const, state: { online: true, on: false, dimmable: true } }
+  assert.deepEqual(checkCommand(lamp, { type: 'brightness', value: 33.6 }), { type: 'brightness', value: 34 })
+  // Zero is not a brightness: turning a light off is a power command.
+  assert.throws(() => checkCommand(lamp, { type: 'brightness', value: 0 }), CommandError)
+  assert.throws(() => checkCommand({ ...lamp, state: { ...lamp.state, online: false } }, { type: 'power', on: true }), /Lamp is offline/)
 })
