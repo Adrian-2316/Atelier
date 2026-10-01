@@ -129,6 +129,7 @@ export class Devices {
     this.db.prepare('insert or replace into readings values (?, ?, ?)').run(d.id, at, value)
   }
 
+  /** The readings recorded for a device over the last hours, oldest first. */
   history(id: string, hours: number) {
     this.get(id)
     return this.db.prepare('select at, value from readings where device_id = ? and at > ? order by at').all(id, Date.now() - hours * 3_600_000) as unknown as { at: number; value: number }[]
