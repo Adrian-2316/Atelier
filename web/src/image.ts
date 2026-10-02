@@ -3,8 +3,10 @@
 export function claudeSize(width: number, height: number, maxEdge = 2576, maxTokens = 4784): [number, number] {
   const fits = (w: number, h: number) => Math.ceil(w / 28) * 28 <= maxEdge && Math.ceil(h / 28) * 28 <= maxEdge && Math.ceil(w / 28) * Math.ceil(h / 28) <= maxTokens
   if (fits(width, height)) return [width, height]
+  // Work in landscape, and swap the sides back for a portrait picture.
   if (height > width) { const [h, w] = claudeSize(height, width, maxEdge, maxTokens); return [w, h] }
   const ratio = width / height
+  // Binary search for the widest size that still fits, keeping the aspect ratio.
   let low = 1, high = width
   while (low + 1 < high) {
     const mid = Math.floor((low + high) / 2)
