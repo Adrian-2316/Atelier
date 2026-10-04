@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { checkCommand, CommandError, summary } from '../shared/devices.ts'
+import { checkCommand, CommandError, isActive, summary } from '../shared/devices.ts'
 
 test('a device is summed up in one short line', () => {
   // Brightness is only mentioned for lights that can be dimmed.
@@ -18,4 +18,14 @@ test('commands are rounded to whole percentages, and refused for offline devices
   // Zero is not a brightness: turning a light off is a power command.
   assert.throws(() => checkCommand(lamp, { type: 'brightness', value: 0 }), CommandError)
   assert.throws(() => checkCommand({ ...lamp, state: { ...lamp.state, online: false } }, { type: 'power', on: true }), /Lamp is offline/)
+})
+
+test('only things worth a glance count as active', () => {
+  assert.equal(isActive({ kind: 'light', state: { online: true, on: true } }), true)
+  assert.equal(isActive({ kind: 'lock', state: { online: true, locked: false } }), true)
+  assert.equal(isActive({ kind: 'contact', state: { online: true, open: true } }), true)
+  // Heating is normally on, so it is left out.
+  assert.equal(isActive({ kind: 'boiler', state: { online: true, on: true } }), false)
+  // Nothing is known about an offline device.
+  assert.equal(isActive({ kind: 'light', state: { online: false, on: true } }), false)
 })
