@@ -36,6 +36,7 @@ export function openDb(dataDir: string): Db {
   return db
 }
 
+/** A small key and value store. Setting a key to null removes it. */
 export class Settings {
   db: Db
   constructor(db: Db) { this.db = db }
