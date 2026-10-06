@@ -171,6 +171,7 @@ export class Devices {
     return [cx, cy]
   }
 
+  /** Works out the floor, room and position asked for in a request body. */
   place(body: Record<string, unknown>): Pick<Device, 'floorId' | 'roomId' | 'position'> {
     const floor = this.plan().floors.find(f => f.id === body.floorId)
     if (!floor) return { floorId: null, roomId: null, position: null }
