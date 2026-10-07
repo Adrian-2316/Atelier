@@ -24,6 +24,7 @@ export function App() {
   return <Home user={session.user} onSignedOut={check} />
 }
 
+/** Signs in, or creates the account the first time the server is used. */
 function Gate({ setup, onDone }: { setup: boolean; onDone: () => Promise<void> }) {
   const { busy, error, run } = useAction()
   const submit = (e: FormEvent<HTMLFormElement>) => {
