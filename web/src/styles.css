@@ -193,7 +193,7 @@ figcaption { padding-top: 0.25rem; color: var(--soft); font-size: 0.875rem; }
 .corner { fill: var(--lamp); stroke: var(--ink); stroke-width: 0.04; cursor: grab; }
 
 /* Dialogs */
-.modal { width: min(30rem, 100% - 2rem); max-height: min(44rem, 100dvh - 2rem); padding: 0; border: 0; border-radius: 8px; background: var(--ground); color: inherit; }
+.modal { width: min(30rem, 100% - 2rem); max-height: min(44rem, 100dvh - 2rem); padding: 0; border: 0; border-radius: 12px; background: var(--ground); color: inherit; }
 .modal::backdrop { background: #0009; }
 .modal-body { padding: 1.25rem; display: grid; gap: 1rem; }
 .modal header { display: flex; align-items: center; justify-content: space-between; }
