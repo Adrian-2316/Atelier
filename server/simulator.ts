@@ -17,6 +17,7 @@ export function freshState(kind: DeviceKind): DeviceState {
   }
 }
 
+/** Returns a new state with the command applied. The given state is left as it was. */
 export function applyCommand(kind: DeviceKind, s: DeviceState, c: Command): DeviceState {
   const next: DeviceState = { ...s, info: { ...s.info } }
   switch (c.type) {
