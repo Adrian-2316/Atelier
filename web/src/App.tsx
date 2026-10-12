@@ -48,6 +48,7 @@ function Gate({ setup, onDone }: { setup: boolean; onDone: () => Promise<void> }
   )
 }
 
+/** The signed-in app. Keeps the home up to date from server events and shows the chosen tab. */
 function Home({ user, onSignedOut }: { user: string; onSignedOut: () => Promise<void> }) {
   const [home, setHome] = useState<HomeSnapshot | null>(null)
   const [offline, setOffline] = useState(false)
