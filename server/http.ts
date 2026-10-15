@@ -48,6 +48,7 @@ const TYPES: Record<string, string> = {
   '.png': 'image/png', '.ttf': 'font/ttf', '.webmanifest': 'application/manifest+json',
 }
 
+/** Serves the built app. Paths without a file extension get index.html. */
 export async function serveStatic(root: string, path: string, res: ServerResponse) {
   let file = normalize(join(root, path === '/' ? 'index.html' : path))
   if (!file.startsWith(normalize(root) + sep)) throw new HttpError(404, 'Not found.')
