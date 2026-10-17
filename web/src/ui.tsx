@@ -50,6 +50,7 @@ export function Problem({ children }: { children: ReactNode }) {
   return children ? <p className="problem" role="alert">{children}</p> : null
 }
 
+/** A dialog that opens when it appears. Escape, the Close button or a click outside closes it. */
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
