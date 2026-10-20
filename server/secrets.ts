@@ -25,6 +25,7 @@ export class Secrets {
     const body = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()])
     this.settings.set(name, Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64'))
   }
+  /** Returns null if nothing is saved under the name or it can't be decrypted. */
   get(name: string): string | null {
     const stored = this.settings.get(name)
     if (!stored) return null
