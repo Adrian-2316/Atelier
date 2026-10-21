@@ -97,6 +97,7 @@ export function toService(entityId: string, c: Command, state: DeviceState): { d
 
 export class HomeAssistantError extends Error {}
 
+/** Checks a typed address and drops any query, fragment and trailing slashes. */
 export function cleanUrl(input: string): string {
   let url: URL
   try { url = new URL(input.trim()) } catch { throw new HomeAssistantError('Enter the full address, such as http://homeassistant.local:8123') }
