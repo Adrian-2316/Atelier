@@ -4,6 +4,7 @@ import type { ServerEvent } from '../shared/types.ts'
 /** Pushes changes to every open screen. */
 export class Events {
   clients = new Set<ServerResponse>()
+  /** A comment line every 25 seconds keeps idle connections open. */
   timer = setInterval(() => { for (const c of this.clients) c.write(': still here\n\n') }, 25_000).unref()
 
   add(res: ServerResponse) {
