@@ -111,6 +111,7 @@ export class HomeAssistant {
   unit: string | null = null
   constructor(url: string, token: string) { this.url = url; this.token = token }
 
+  /** Sends one request to the REST API: a GET without a body, a POST with one. */
   async call(path: string, body?: unknown): Promise<unknown> {
     let res: Response
     try {
