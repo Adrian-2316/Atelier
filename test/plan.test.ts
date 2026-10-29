@@ -84,3 +84,11 @@ test('the bounds of a floor cover all of its rooms', () => {
   // An empty floor still gets an area to draw in.
   assert.deepEqual(bounds({ id: 'f', name: 'f', rooms: [], openings: [] }), { x0: 0, y0: 0, x1: 10, y1: 8 })
 })
+
+test('missing names and unknown room types get defaults', () => {
+  const room = { ...rect('a', 0, 0, 2, 2), name: '  ', type: 'ballroom' }
+  const floor = parsePlan({ floors: [{ id: 'f', rooms: [room], openings: [] }] }).floors[0]!
+  assert.equal(floor.name, 'Floor 1')
+  assert.equal(floor.rooms[0]!.name, 'Room')
+  assert.equal(floor.rooms[0]!.type, 'other')
+})
