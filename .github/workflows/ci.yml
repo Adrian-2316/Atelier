@@ -1,0 +1,35 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-admin-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+    env:
+      TEST_DB_URL: jdbc:postgresql://localhost:5432/quorum_test
+      TEST_DB_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v5
+      # Tests connect as a normal role: a superuser would skip row-level security and the isolation tests would lie.
+      - name: Create the test database and app role
+        env: { PGPASSWORD: ci-only-admin-password }
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 \
+            -c "create role quorum login password 'ci-only-password' nosuperuser nobypassrls" \
+            -c "create database quorum_test owner quorum"
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci && npm run build
+        working-directory: web
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: mvn -B verify
