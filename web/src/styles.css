@@ -145,7 +145,7 @@ figure svg { display: block; width: 100%; height: 3.5rem; border-bottom: 1px sol
 figure polyline { fill: none; stroke: var(--green); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 figcaption { padding-top: 0.25rem; color: var(--soft); font-size: 0.875rem; }
 
-.page { flex: 1; min-height: 0; overflow-y: auto; padding: 1.75rem max(1.25rem, 50% - 34rem) 3rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.page { flex: 1; min-height: 0; overflow-y: auto; padding: 1.75rem max(1.25rem, 50% - 34rem) 3rem; display: flex; flex-direction: column; gap: 1.375rem; }
 .page.narrow { padding-inline: max(1.25rem, 50% - 17rem); }
 .page > * { flex: none; }
 .page-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
