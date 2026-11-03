@@ -1,5 +1,5 @@
 import { roomAt, wallsOf } from '../../../shared/plan.ts'
-import type { Floor, Point } from '../../../shared/types.ts'
+import type { Floor, Point, RoomType } from '../../../shared/types.ts'
 import type { Vec3 } from './math.ts'
 
 /** The model is cut here, like an architect's section, so that you can see into every room. */
@@ -10,6 +10,8 @@ const SLAB = 0.18
 
 export interface Look {
   floor: Vec3
+  /** Floor colour by room type. Types without one use `floor`. */
+  floors: Partial<Record<RoomType, Vec3>>
   floorSelected: Vec3
   wall: Vec3
   cut: Vec3
@@ -56,7 +58,7 @@ export function buildHouse(floor: Floor, glow: Map<string, number>, selected: st
   for (const room of floor.rooms) {
     const g = glow.get(room.id) ?? 0
     for (const t of triangulate(room.points))
-      for (const [x, y] of t) vertex(solid, [x, 0, y], [0, 1, 0], room.id === selected && !g ? look.floorSelected : look.floor, g)
+      for (const [x, y] of t) vertex(solid, [x, 0, y], [0, 1, 0], room.id === selected && !g ? look.floorSelected : look.floors[room.type] ?? look.floor, g)
     room.points.forEach((a, i) => {
       const b = room.points[(i + 1) % room.points.length]!
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
