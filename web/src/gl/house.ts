@@ -3,9 +3,9 @@ import type { Floor, Point, RoomType } from '../../../shared/types.ts'
 import type { Vec3 } from './math.ts'
 
 /** The model is cut here, like an architect's section, so that you can see into every room. */
-export const CUT = 1.15
+export const CUT = 1
 const SILL = 0.7
-const THICK = 0.13
+const THICK = 0.11
 const SLAB = 0.18
 
 export interface Look {
