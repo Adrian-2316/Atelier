@@ -89,6 +89,7 @@ export async function readPlan(claude: Claude, model: string, input: { image?: B
   return toDraft(JSON.parse((json as { text: string }).text) as Raw, input.floorName)
 }
 
+/** Turns the model's answer, in drawing units, into a floor in metres. */
 export function toDraft(raw: Raw, floorName: string): Draft {
   if (!raw.is_floor_plan || !raw.rooms.length) throw new PlanError(raw.problem || "That doesn't look like a floor plan.")
   const perUnit = raw.scale.metres / raw.scale.units
