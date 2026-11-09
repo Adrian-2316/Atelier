@@ -4,7 +4,7 @@ import type { Db } from './db.ts'
 import { HttpError } from './http.ts'
 
 const derive = promisify(scrypt) as (password: string, salt: Buffer, length: number) => Promise<Buffer>
-const sha = (s: string) => createHash('sha256').update(s).digest('hex')
+const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
 export const SESSION_DAYS = 60
 
 export class Auth {
@@ -36,7 +36,7 @@ export class Auth {
   async setup(who: string, code: unknown, name: unknown, password: unknown): Promise<string> {
     if (!this.setupNeeded()) throw new HttpError(409, 'This home already has an owner. Sign in instead.')
     this.attempt(who, [[who, 5], ['setup', 10]])
-    if (typeof code !== 'string' || !timingSafeEqual(Buffer.from(sha(code.trim())), Buffer.from(sha(this.setupCode)))) {
+    if (typeof code !== 'string' || !timingSafeEqual(Buffer.from(sha256(code.trim())), Buffer.from(sha256(this.setupCode)))) {
       throw new HttpError(403, "That setup code isn't right. It's in the server's console.")
     }
     if (typeof name !== 'string' || !name.trim() || name.length > 40) throw new HttpError(400, 'Enter your name.')
@@ -63,17 +63,17 @@ export class Auth {
   startSession(userId: number): string {
     const token = randomBytes(32).toString('base64url')
     this.db.prepare('delete from sessions where expires < ?').run(Date.now())
-    this.db.prepare('insert into sessions values (?, ?, ?)').run(sha(token), userId, Date.now() + SESSION_DAYS * 86_400_000)
+    this.db.prepare('insert into sessions values (?, ?, ?)').run(sha256(token), userId, Date.now() + SESSION_DAYS * 86_400_000)
     return token
   }
 
   user(token: string | undefined): { id: number; name: string } | null {
     if (!token) return null
     return (this.db.prepare('select u.id, u.name from sessions s join users u on u.id = s.user_id where s.token_hash = ? and s.expires > ?')
-      .get(sha(token), Date.now()) as { id: number; name: string } | undefined) ?? null
+      .get(sha256(token), Date.now()) as { id: number; name: string } | undefined) ?? null
   }
 
   logout(token: string | undefined) {
-    if (token) this.db.prepare('delete from sessions where token_hash = ?').run(sha(token))
+    if (token) this.db.prepare('delete from sessions where token_hash = ?').run(sha256(token))
   }
 }
