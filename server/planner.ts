@@ -91,11 +91,11 @@ export async function readPlan(claude: Claude, model: string, input: { image?: B
 
 export function toDraft(raw: Raw, floorName: string): Draft {
   if (!raw.is_floor_plan || !raw.rooms.length) throw new PlanError(raw.problem || "That doesn't look like a floor plan.")
-  const perUnit = raw.scale.metres / raw.scale.units
-  if (!Number.isFinite(perUnit) || perUnit <= 0) throw new PlanError("Couldn't work out the size of the plan. Add one measurement in the notes.")
+  const metresPerUnit = raw.scale.metres / raw.scale.units
+  if (!Number.isFinite(metresPerUnit) || metresPerUnit <= 0) throw new PlanError("Couldn't work out the size of the plan. Add one measurement in the notes.")
   const corners = raw.rooms.flatMap(r => r.corners)
   const x0 = Math.min(...corners.map(c => c.x)), y0 = Math.min(...corners.map(c => c.y))
-  const metres = (p: { x: number; y: number }): Point => [(p.x - x0) * perUnit, (p.y - y0) * perUnit]
+  const metres = (p: { x: number; y: number }): Point => [(p.x - x0) * metresPerUnit, (p.y - y0) * metresPerUnit]
   const id = () => randomUUID().slice(0, 8)
   const parsed = parsePlan({
     floors: [{
