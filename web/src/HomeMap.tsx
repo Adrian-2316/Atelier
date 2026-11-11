@@ -23,7 +23,7 @@ const NIGHT: { look: Look; light: Light } = {
 function useNight() {
   const [query] = useState(() => matchMedia('(prefers-color-scheme: dark)'))
   const [night, setNight] = useState(query.matches)
-  useEffect(() => { const f = () => setNight(query.matches); query.addEventListener('change', f); return () => query.removeEventListener('change', f) }, [query])
+  useEffect(() => { const update = () => setNight(query.matches); query.addEventListener('change', update); return () => query.removeEventListener('change', update) }, [query])
   return night
 }
 
