@@ -6,6 +6,7 @@ export const ROOM_TYPES = [
 ] as const
 export type RoomType = (typeof ROOM_TYPES)[number]
 
+/** A named outline on a floor. */
 export interface Room {
   id: string
   name: string
@@ -21,6 +22,7 @@ export interface Opening {
   b: Point
 }
 
+/** One storey of the home, with its rooms, doors and windows. */
 export interface Floor {
   id: string
   name: string
