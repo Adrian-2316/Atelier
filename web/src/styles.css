@@ -107,8 +107,8 @@ nav button[aria-current] { color: var(--ink); background: var(--tint); }
 .panel > button { align-self: start; }
 .panel section { display: grid; gap: 1rem; }
 .back { display: flex; align-items: center; gap: 0.25rem; margin: -0.5rem 0 -0.5rem -0.5rem; padding: 0 0.5rem 0 0; color: var(--soft); }
-.rooms { border-top: 1px solid var(--line); }
-.rooms button { width: 100%; min-height: 3.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.25rem 0.25rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; text-align: left; }
+.rooms { display: grid; gap: 0.5rem; }
+.rooms button { width: 100%; min-height: 3.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.875rem; border: 1px solid var(--line); border-radius: 10px; background: none; text-align: left; }
 .rooms button:hover { background: var(--tint); }
 .rooms strong { font-weight: 500; }
 .rooms span { color: var(--soft); font-weight: 400; font-size: 0.9375rem; text-align: right; }
