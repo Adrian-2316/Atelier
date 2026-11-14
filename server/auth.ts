@@ -28,7 +28,7 @@ export class Auth {
    */
   attempt(who: string, limits: [string, number][] = [[who, 5], ['everyone', 30]]) {
     const now = Date.now()
-    for (const [key, f] of this.failures) if (f.until <= now) this.failures.delete(key)
+    for (const [key, failure] of this.failures) if (failure.until <= now) this.failures.delete(key)
     if (limits.some(([key, limit]) => (this.failures.get(key)?.count ?? 0) >= limit)) throw new HttpError(429, 'Too many tries. Wait a minute and try again.')
     for (const [key] of limits) this.failures.set(key, { count: (this.failures.get(key)?.count ?? 0) + 1, until: now + 60_000 })
   }
