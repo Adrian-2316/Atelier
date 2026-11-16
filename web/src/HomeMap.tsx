@@ -45,8 +45,8 @@ interface Pin { el: HTMLElement; spots: Vec3[]; last: number }
 /** Puts devices where they are, then room names where they don't cover a device or each other. A name with no space is hidden. */
 function arrange(pins: Iterable<Pin>, project: (p: Vec3) => { x: number; y: number }) {
   const taken: Box[] = []
-  const all = [...pins].sort((a, b) => a.spots.length - b.spots.length)
-  for (const pin of all) {
+  const ordered = [...pins].sort((a, b) => a.spots.length - b.spots.length)
+  for (const pin of ordered) {
     const w = pin.el.offsetWidth / 2, h = pin.el.offsetHeight / 2, label = pin.spots.length !== 1
     const boxes = pin.spots.map((s): Box => { const { x, y } = project(s); return [x - w, y - h, x + w, y + h] })
     const free = (i: number) => boxes[i] !== undefined && !taken.some(t => touches(t, boxes[i]!))
