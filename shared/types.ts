@@ -15,6 +15,7 @@ export interface Room {
   points: Point[]
 }
 
+/** A door or window, drawn as a straight line from a to b, in metres. */
 export interface Opening {
   id: string
   kind: 'door' | 'window'
