@@ -42,6 +42,7 @@ export const SAMPLE_DEVICES: { name: string; kind: DeviceKind; roomId: string; p
   { name: 'Boiler', kind: 'boiler', roomId: 'utility', position: [9.85, 1.2] },
   { name: 'Front door', kind: 'lock', roomId: 'hall', position: [10.4, 4] },
   { name: 'Bedroom light', kind: 'light', roomId: 'bedroom', position: [2, 6.3] },
+  { name: 'Terrace light', kind: 'light', roomId: 'terrace', position: [2.1, 9.4] },
   { name: 'Humidity', kind: 'sensor', roomId: 'bathroom', position: [5.5, 6.9] },
   { name: 'Office light', kind: 'light', roomId: 'office', position: [8.8, 6.3] },
 ]
