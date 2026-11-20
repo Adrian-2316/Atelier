@@ -107,8 +107,8 @@ export function toDraft(raw: Raw, floorName: string): Draft {
   })
   const floor = snapFloor(parsed.floors[0]!)
   if (!floor.rooms.length) throw new PlanError("Couldn't make out any rooms. Try a sharper image.")
-  const b = bounds(floor)
-  if (b.x1 - b.x0 > 200 || b.y1 - b.y0 > 200) throw new PlanError('The plan came out over 200 metres wide. Add one measurement in the notes and try again.')
+  const extent = bounds(floor)
+  if (extent.x1 - extent.x0 > 200 || extent.y1 - extent.y0 > 200) throw new PlanError('The plan came out over 200 metres wide. Add one measurement in the notes and try again.')
   return { floor, measured: raw.scale.measured }
 }
 
