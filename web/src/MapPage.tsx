@@ -67,13 +67,13 @@ export function MapPage({ home, room, setRoom, device, setDevice, onEdit }: {
 }
 
 function digest(devices: Device[]): string {
-  const out: string[] = []
+  const parts: string[] = []
   const heat = devices.find(d => d.kind === 'thermostat' && d.state.online && d.state.current !== undefined)
-  if (heat) out.push(`${heat.state.current!.toFixed(1)}${heat.state.unit ?? '°'}`)
+  if (heat) parts.push(`${heat.state.current!.toFixed(1)}${heat.state.unit ?? '°'}`)
   const lamps = devices.filter(d => d.kind === 'light' && d.state.online && d.state.on).length
-  if (lamps) out.push(lamps === 1 ? '1 light on' : `${lamps} lights on`)
-  if (devices.some(d => d.kind === 'lock' && d.state.online && d.state.locked === false)) out.push('unlocked')
+  if (lamps) parts.push(lamps === 1 ? '1 light on' : `${lamps} lights on`)
+  if (devices.some(d => d.kind === 'lock' && d.state.online && d.state.locked === false)) parts.push('unlocked')
   const off = devices.filter(d => !d.state.online).length
-  if (off) out.push(`${off} offline`)
-  return out.join(', ') || (devices.length ? (devices.length === 1 ? '1 device' : `${devices.length} devices`) : 'No devices')
+  if (off) parts.push(`${off} offline`)
+  return parts.join(', ') || (devices.length ? (devices.length === 1 ? '1 device' : `${devices.length} devices`) : 'No devices')
 }
