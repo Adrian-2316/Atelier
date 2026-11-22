@@ -106,6 +106,7 @@ export interface Status {
   planModel: string
 }
 
+/** The whole home as the server sends it. */
 export interface HomeSnapshot {
   name: string
   plan: Plan
@@ -121,6 +122,7 @@ export interface ChatItem {
   text: string
 }
 
+/** Either one device's new state or a fresh copy of the home. */
 export type ServerEvent =
   | { type: 'state'; id: string; state: DeviceState }
   | { type: 'home'; home: HomeSnapshot }
