@@ -63,6 +63,10 @@ The server has no dependencies outside Node. The browser app uses React.
 
 `npm test` runs the tests against a stand-in Home Assistant and a stand-in Claude API.
 
+`npm run typecheck` checks the types, and `npm run dev` rebuilds the browser app and restarts the server as you edit.
+
+The environment variables are listed in [docs/configuration.md](docs/configuration.md).
+
 ## Not there yet
 
 - One account per home.
