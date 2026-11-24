@@ -30,8 +30,8 @@ export function sendJson(res: ServerResponse, status: number, body: unknown) {
 
 export function cookie(req: IncomingMessage, name: string): string | undefined {
   for (const part of (req.headers.cookie ?? '').split(';')) {
-    const [k, ...v] = part.trim().split('=')
-    if (k === name) return v.join('=')
+    const [key, ...rest] = part.trim().split('=')
+    if (key === name) return rest.join('=')
   }
 }
 
