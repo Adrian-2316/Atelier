@@ -83,13 +83,13 @@ export class Devices {
     if (!ha) return
     const before = `${this.haConnected}${this.haError}`
     try {
-      const found = new Map((await ha.discover()).map(d => [d.externalId, d]))
+      const reported = new Map((await ha.discover()).map(d => [d.externalId, d]))
       if (this.ha !== ha) return
       this.haConnected = true
       this.haError = null
       for (const d of this.devices.values()) {
         if (d.source !== 'home-assistant') continue
-        const now = found.get(d.externalId!)
+        const now = reported.get(d.externalId!)
         this.update(d, now && now.kind === d.kind ? now.state : { ...d.state, online: false })
       }
     } catch (error) {
