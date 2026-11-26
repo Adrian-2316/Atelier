@@ -73,7 +73,7 @@ function digest(devices: Device[]): string {
   const lamps = devices.filter(d => d.kind === 'light' && d.state.online && d.state.on).length
   if (lamps) parts.push(lamps === 1 ? '1 light on' : `${lamps} lights on`)
   if (devices.some(d => d.kind === 'lock' && d.state.online && d.state.locked === false)) parts.push('unlocked')
-  const off = devices.filter(d => !d.state.online).length
-  if (off) parts.push(`${off} offline`)
+  const offline = devices.filter(d => !d.state.online).length
+  if (offline) parts.push(`${offline} offline`)
   return parts.join(', ') || (devices.length ? (devices.length === 1 ? '1 device' : `${devices.length} devices`) : 'No devices')
 }
