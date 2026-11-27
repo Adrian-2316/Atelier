@@ -19,6 +19,7 @@ function point(value: unknown): Point {
 
 export const round = (n: number, step = 0.01) => Math.round(n / step) / Math.round(1 / step)
 
+/** Area of a simple outline in square metres, using the shoelace formula. */
 export function area(points: Point[]): number {
   let sum = 0
   for (let i = 0; i < points.length; i++) {
@@ -28,6 +29,7 @@ export function area(points: Point[]): number {
   return Math.abs(sum) / 2
 }
 
+/** Whether a point is inside an outline, found by casting a ray to the right. */
 export function contains(points: Point[], [x, y]: Point): boolean {
   let inside = false
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
