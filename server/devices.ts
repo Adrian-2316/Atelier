@@ -89,8 +89,8 @@ export class Devices {
       this.haError = null
       for (const d of this.devices.values()) {
         if (d.source !== 'home-assistant') continue
-        const now = reported.get(d.externalId!)
-        this.update(d, now && now.kind === d.kind ? now.state : { ...d.state, online: false })
+        const latest = reported.get(d.externalId!)
+        this.update(d, latest && latest.kind === d.kind ? latest.state : { ...d.state, online: false })
       }
     } catch (error) {
       if (this.ha !== ha) return
