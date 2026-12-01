@@ -122,11 +122,11 @@ function History({ device }: { device: Device }) {
   const t0 = rows[0]!.at, span = rows.at(-1)!.at - t0 || 1, range = high - low || 1
   const line = rows.map(r => `${(((r.at - t0) / span) * 100).toFixed(2)},${(28 - ((r.value - low) / range) * 26).toFixed(2)}`).join(' ')
   const unit = device.state.unit ?? ''
-  const n = (v: number) => (Number.isInteger(v) ? v : v.toFixed(1))
+  const format = (v: number) => (Number.isInteger(v) ? v : v.toFixed(1))
   return (
     <figure>
       <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points={line} /></svg>
-      <figcaption>Last 24 hours: between {n(low)}{unit} and {n(high)}{unit}</figcaption>
+      <figcaption>Last 24 hours: between {format(low)}{unit} and {format(high)}{unit}</figcaption>
     </figure>
   )
 }
