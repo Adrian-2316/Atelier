@@ -61,6 +61,7 @@ export function centre(points: Point[]): Point {
   return best
 }
 
+/** The box around every room on a floor, or a default box when there are none. */
 export function bounds(floor: Floor) {
   const all = floor.rooms.flatMap(r => r.points)
   if (!all.length) return { x0: 0, y0: 0, x1: 10, y1: 8 }
@@ -188,6 +189,7 @@ export function wallsOf(floor: Floor): WallPiece[] {
   return pieces
 }
 
+/** The first room that contains the point, if any. */
 export function roomAt(floor: Floor | undefined, p: Point): Room | undefined {
   return floor?.rooms.find(r => contains(r.points, p))
 }
