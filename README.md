@@ -39,7 +39,7 @@ Then, in Settings:
 
 ## Safety
 
-- The assistant can't do everything on its own. Unlocking a door, opening anything that isn't clearly a blind or similar, heating water above 60 °C or a room above 25 °C, and changing any device that you mark all wait for you to approve them. It spots a garage relay that looks like a plain switch only by its name, so mark such devices yourself. The server enforces this, not the prompt.
+- The assistant can't do everything on its own. Unlocking a door, opening anything that isn't clearly a blind or similar, heating water above 60 °C or a room above 25 °C, and changing any device that you mark all wait for you to approve them. It spots a garage relay that looks like a plain switch only by its name, so mark such devices yourself. The server enforces this, not the prompt. The exact rules are in [docs/approvals.md](docs/approvals.md).
 - Every command is checked against what the device accepts, whoever sends it.
 - The API key and the Home Assistant token are encrypted in the database and never sent to the browser. The encryption key is in the same data folder, so protect that folder and its backups.
 - Your floor plan, messages and device states go to Anthropic when you use the features that need Claude.
