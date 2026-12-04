@@ -22,8 +22,8 @@ export class Secrets {
     const iv = randomBytes(12)
     const cipher = createCipheriv('aes-256-gcm', this.key, iv)
     cipher.setAAD(Buffer.from(name))
-    const body = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()])
-    this.settings.set(name, Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64'))
+    const encrypted = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()])
+    this.settings.set(name, Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64'))
   }
   get(name: string): string | null {
     const stored = this.settings.get(name)
