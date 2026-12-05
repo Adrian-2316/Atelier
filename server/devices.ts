@@ -135,13 +135,13 @@ export class Devices {
 
   async command(id: string, input: unknown): Promise<Device> {
     const d = this.get(id)
-    const c: Command = checkCommand(d, input)
+    const command: Command = checkCommand(d, input)
     if (d.source === 'simulated') {
-      this.update(d, applyCommand(d.kind, d.state, c))
+      this.update(d, applyCommand(d.kind, d.state, command))
       return d
     }
     if (!this.ha) throw new HttpError(409, 'Home Assistant is not connected.')
-    await this.ha.command(d.externalId!, c, d.state)
+    await this.ha.command(d.externalId!, command, d.state)
     // A read that began before the command would bring back the old state.
     await this.polling
     await this.poll()
