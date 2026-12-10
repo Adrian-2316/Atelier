@@ -159,9 +159,9 @@ export class Devices {
     const room = this.plan().floors.find(f => f.id === floorId)?.rooms.find(r => r.id === roomId)
     if (!room) return null
     const [cx, cy] = centre(room.points)
-    const n = this.list().filter(d => d.roomId === roomId).length
-    if (n === 0) return [cx, cy]
-    for (let i = n; i < n + 24; i++) {
+    const taken = this.list().filter(d => d.roomId === roomId).length
+    if (taken === 0) return [cx, cy]
+    for (let i = taken; i < taken + 24; i++) {
       const p: Point = [cx + Math.cos(i * 2.4) * 0.55 * Math.sqrt(i), cy + Math.sin(i * 2.4) * 0.55 * Math.sqrt(i)]
       if (roomAt({ id: '', name: '', rooms: [room], openings: [] }, p)) return p
     }
