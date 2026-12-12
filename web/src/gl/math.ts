@@ -1,3 +1,4 @@
+/** 4x4 matrices are stored column by column, as WebGL expects. */
 export type Mat4 = Float32Array
 export type Vec3 = [number, number, number]
 
@@ -27,11 +28,13 @@ export function lookAt(eye: Vec3, at: Vec3, up: Vec3): Mat4 {
   return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1])
 }
 
+/** Applies a matrix to a point, including the perspective divide. */
 export function transform(m: Mat4, [x, y, z]: Vec3): Vec3 & { w?: number } {
   const w = m[3]! * x + m[7]! * y + m[11]! * z + m[15]!
   return [(m[0]! * x + m[4]! * y + m[8]! * z + m[12]!) / w, (m[1]! * x + m[5]! * y + m[9]! * z + m[13]!) / w, (m[2]! * x + m[6]! * y + m[10]! * z + m[14]!) / w]
 }
 
+/** Gauss-Jordan elimination with row swaps. */
 export function invert(m: Mat4): Mat4 {
   const a = Array.from(m), o = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
   for (let i = 0; i < 4; i++) {
