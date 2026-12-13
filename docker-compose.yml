@@ -2,7 +2,9 @@ services:
   atelier-home:
     build: .
     ports: ["${BIND:-0.0.0.0}:4600:4600"] # behind a proxy on this machine, set BIND=127.0.0.1
+    # A named volume, so your home is kept when the container is rebuilt.
     volumes: ["atelier-home-data:/data"]
+    # Taken from your shell or from a .env file next to this one.
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       BEHIND_PROXY: ${BEHIND_PROXY:-false}
