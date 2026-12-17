@@ -46,6 +46,7 @@ export function triangulate(points: Point[]): [Point, Point, Point][] {
   return out
 }
 
+/** Builds one floor's ground, cut walls and window glass. Rooms with a glow value are lit. */
 export function buildHouse(floor: Floor, glow: Map<string, number>, selected: string | null, look: Look): Mesh {
   const solid: number[] = [], glass: number[] = []
   const vertex = (to: number[], p: Vec3, n: Vec3, c: Vec3, g: number) => to.push(...p, ...n, ...c, g)
