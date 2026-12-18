@@ -1,5 +1,8 @@
+# Installed packages and build output
 node_modules/
 dist/
+# Your home's database and encryption key, and local settings
 data/
 .env
+# Logs
 *.log
