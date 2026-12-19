@@ -45,11 +45,11 @@ export function createApp(o: Options) {
   const devices = new Devices(db, getPlan, (id, state) => events.send({ type: 'state', id, state }), refresh)
   const assistant = new Assistant(db, devices, getPlan, refresh)
 
-  const connectHa = () => {
+  const connectHomeAssistant = () => {
     const url = settings.get('ha_url'), token = secrets.get('ha_token')
     devices.connect(url && token ? new HomeAssistant(url, token) : null)
   }
-  connectHa()
+  connectHomeAssistant()
   devices.start()
   void devices.poll()
 
@@ -146,7 +146,7 @@ export function createApp(o: Options) {
       if (b.homeAssistant === null) {
         settings.set('ha_url', null)
         secrets.set('ha_token', null)
-        connectHa()
+        connectHomeAssistant()
       } else if (b.homeAssistant && typeof b.homeAssistant === 'object') {
         const { url, token } = b.homeAssistant as { url?: unknown; token?: unknown }
         if (typeof url !== 'string' || typeof token !== 'string' || !/^[\x21-\x7e]{10,2000}$/.test(token.trim())) throw new HttpError(400, 'Enter the address and the access token.')
@@ -154,7 +154,7 @@ export function createApp(o: Options) {
         await new HomeAssistant(address, token.trim()).discover() // only save what works
         settings.set('ha_url', address)
         secrets.set('ha_token', token.trim())
-        connectHa()
+        connectHomeAssistant()
         await devices.poll()
       }
       refresh()
