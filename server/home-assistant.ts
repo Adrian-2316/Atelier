@@ -50,8 +50,8 @@ export function fromEntity(e: Entity, temperatureUnit = '°C'): Discovered | nul
       state.info = { ...state.info, Mode: label(e.state) }
       break
     case 'sensor': {
-      const n = e.state.trim() === '' ? NaN : Number(e.state)
-      state.value = Number.isFinite(n) ? n : e.state.slice(0, 80)
+      const parsed = e.state.trim() === '' ? NaN : Number(e.state)
+      state.value = Number.isFinite(parsed) ? parsed : e.state.slice(0, 80)
       if (typeof a.unit_of_measurement === 'string') state.unit = a.unit_of_measurement
       break
     }
