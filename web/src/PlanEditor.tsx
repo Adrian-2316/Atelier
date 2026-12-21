@@ -112,10 +112,10 @@ export function PlanEditor({ start, floor: first, notice, onClose }: { start: Pl
   const width = round(box.x1 - box.x0, 0.05)
   const editRoom = (patch: Partial<Room>) => change({ ...floor, rooms: floor.rooms.map(r => (r.id === room!.id ? { ...r, ...patch } : r)) })
   const resize = (to: number) => {
-    const k = to / (box.x1 - box.x0)
+    const factor = to / (box.x1 - box.x0)
     if (!(to >= 1 && to <= 200)) return
-    const f = ([x, y]: Point): Point => [round((x - box.x0) * k), round((y - box.y0) * k)]
-    change({ ...floor, rooms: floor.rooms.map(r => ({ ...r, points: r.points.map(f) })), openings: floor.openings.map(o => ({ ...o, a: f(o.a), b: f(o.b) })) })
+    const scalePoint = ([x, y]: Point): Point => [round((x - box.x0) * factor), round((y - box.y0) * factor)]
+    change({ ...floor, rooms: floor.rooms.map(r => ({ ...r, points: r.points.map(scalePoint) })), openings: floor.openings.map(o => ({ ...o, a: scalePoint(o.a), b: scalePoint(o.b) })) })
   }
   const save = () => run(async () => { await api.savePlan(parsePlan({ floors: plan.floors.filter(f => f.rooms.length) })); onClose() })
 
