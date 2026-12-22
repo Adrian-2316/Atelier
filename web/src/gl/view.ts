@@ -47,6 +47,7 @@ void main() {
 
 const SUN: Vec3 = unit([-0.55, 1, -0.35])
 const FOV = 0.6
+const SHADOW_SIZE = 2048
 export const HOME_YAW = 0.42
 const HOME_PITCH = 0.92
 const TOP_PITCH = 1.55
@@ -192,7 +193,7 @@ export class View {
     if (this.stale) {
       this.stale = false
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.depth.frame)
-      gl.viewport(0, 0, 2048, 2048)
+      gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE)
       gl.clear(gl.DEPTH_BUFFER_BIT)
       gl.enable(gl.DEPTH_TEST)
       gl.useProgram(this.shadow)
@@ -280,7 +281,7 @@ export class View {
   private shadowMap() {
     const { gl } = this, map = gl.createTexture()!, frame = gl.createFramebuffer()!
     gl.bindTexture(gl.TEXTURE_2D, map)
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 2048, 2048)
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW_SIZE, SHADOW_SIZE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
