@@ -14,8 +14,8 @@ const app = createApp({
 app.server.listen(port, host, () => {
   console.log(`Atelier Home is running at http://localhost:${port}`)
   if (host === '0.0.0.0')
-    for (const list of Object.values(networkInterfaces()))
-      for (const a of list ?? []) if (a.family === 'IPv4' && !a.internal) console.log(`On your phone, on the same Wi-Fi: http://${a.address}:${port}`)
+    for (const addresses of Object.values(networkInterfaces()))
+      for (const address of addresses ?? []) if (address.family === 'IPv4' && !address.internal) console.log(`On your phone, on the same Wi-Fi: http://${address.address}:${port}`)
   if (app.auth.setupNeeded()) console.log(`\nSetup code: ${app.auth.setupCode}\nYou need it once, to create your account.\n`)
 })
 
