@@ -210,10 +210,10 @@ export function PlanEditor({ start, floor: first, notice, onClose }: { start: Pl
 
 /** Puts a new corner in the middle of the longest side. */
 function longestSplit(points: Point[]): Point[] {
-  let at = 0, longest = 0
-  points.forEach((a, i) => { const b = points[(i + 1) % points.length]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > longest) { longest = l; at = i } })
-  const a = points[at]!, b = points[(at + 1) % points.length]!
-  return [...points.slice(0, at + 1), [round((a[0] + b[0]) / 2), round((a[1] + b[1]) / 2)], ...points.slice(at + 1)]
+  let side = 0, longest = 0
+  points.forEach((a, i) => { const b = points[(i + 1) % points.length]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > longest) { longest = l; side = i } })
+  const a = points[side]!, b = points[(side + 1) % points.length]!
+  return [...points.slice(0, side + 1), [round((a[0] + b[0]) / 2), round((a[1] + b[1]) / 2)], ...points.slice(side + 1)]
 }
 
 function Metres({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
