@@ -181,11 +181,13 @@ export class View {
     this.yaw = yaw; this.pitch = pitch
   }
 
+  /** The sun's view of the house, used to cast shadows. */
   private sunView(): Mat4 {
     const m = this.middle(), r = Math.hypot(this.box.x1 - this.box.x0, this.box.y1 - this.box.y0) / 2 + 2
     return multiply(ortho(r, 0, r * 4), lookAt([m[0] + SUN[0] * r * 2, m[1] + SUN[1] * r * 2, m[2] + SUN[2] * r * 2], m, [0, 0, -1]))
   }
 
+  /** Redraws the shadows if the mesh changed, then the ground, the house and the glass. */
   private render() {
     const { gl } = this
     if (!this.size.w || gl.isContextLost()) return
