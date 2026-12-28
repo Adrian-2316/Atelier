@@ -32,6 +32,8 @@ Open http://localhost:4600. The console shows a setup code, which you need once 
 
 Or with Docker: `docker compose up --build`, then `docker compose logs atelier-home` for the code.
 
+If something doesn't work, see [docs/troubleshooting.md](docs/troubleshooting.md).
+
 Then, in Settings:
 
 1. **Claude:** add an API key from the [Claude Console](https://platform.claude.com). Reading plans and using the assistant cost API credit.
