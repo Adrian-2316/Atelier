@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 
 export type Db = DatabaseSync
 
+/** Opens the database in the data folder, creating the folder and any missing tables. */
 export function openDb(dataDir: string): Db {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 })
   const db = new DatabaseSync(join(dataDir, 'home.db'))
@@ -35,6 +36,7 @@ export function openDb(dataDir: string): Db {
   return db
 }
 
+/** A small key and value store. Setting a key to null removes it. */
 export class Settings {
   db: Db
   constructor(db: Db) { this.db = db }

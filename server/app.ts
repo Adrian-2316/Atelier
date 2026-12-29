@@ -219,6 +219,7 @@ export function createApp(o: Options) {
   }
 }
 
+/** Turns an error into a status and message to send back. Unexpected errors are logged, not shown. */
 function publicMessage(error: unknown): { status: number; message: string } {
   if (error instanceof HttpError) return { status: error.status, message: error.message }
   if (error instanceof PlanError || error instanceof CommandError) return { status: 400, message: error.message }

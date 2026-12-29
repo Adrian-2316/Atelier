@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { createApp } from './app.ts'
 
 const port = Number(process.env.PORT) || 4600
+// Every interface by default, so a phone on the same Wi-Fi can connect.
 const host = process.env.HOST || '0.0.0.0'
 const app = createApp({
   dataDir: resolve(process.env.DATA_DIR || 'data'),

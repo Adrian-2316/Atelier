@@ -7,6 +7,7 @@ export class HttpError extends Error {
   constructor(status: number, message: string) { super(message); this.status = status }
 }
 
+/** Reads a request body that must be a JSON object of at most `limit` bytes. */
 export async function readJson(req: IncomingMessage, limit: number): Promise<Record<string, unknown>> {
   if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) throw new HttpError(415, 'Send JSON.')
   const chunks: Buffer[] = []
@@ -47,6 +48,7 @@ const TYPES: Record<string, string> = {
   '.png': 'image/png', '.ttf': 'font/ttf', '.webmanifest': 'application/manifest+json',
 }
 
+/** Serves the built app. Paths without a file extension get index.html. */
 export async function serveStatic(root: string, path: string, res: ServerResponse) {
   let file = normalize(join(root, path === '/' ? 'index.html' : path))
   if (!file.startsWith(normalize(root) + sep)) throw new HttpError(404, 'Not found.')
