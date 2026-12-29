@@ -11,7 +11,7 @@ export function SettingsPage({ home, user, onSignedOut }: { home: HomeSnapshot; 
       <HomeName home={home} />
       <Claude home={home} />
       <HomeAssistant home={home} />
-      <section><h2>On your phone</h2><p>Open this address on your phone, then choose "Add to Home screen" or "Install app" in the browser's menu. Lar then opens like any other app.</p></section>
+      <section><h2>On your phone</h2><p>Open this address on your phone, then choose "Add to Home screen" or "Install app" in the browser's menu. Atelier Home then opens like any other app.</p></section>
       <section><h2>Account</h2><p>Signed in as {user}.</p><button type="button" onClick={() => void api.logout().finally(onSignedOut)}>Sign out</button></section>
     </main>
   )
@@ -57,7 +57,7 @@ function HomeAssistant({ home }: { home: HomeSnapshot }) {
   const { busy, error, run } = useAction()
   return (
     <section><h2>Home Assistant</h2>
-      <p>Lar reaches your lights, heating, boiler and other devices through Home Assistant, which works with most brands. {!ha.configured && 'In Home Assistant, open your profile, then Security, and create a long-lived access token.'}</p>
+      <p>Atelier Home reaches your lights, heating, boiler and other devices through Home Assistant, which works with most brands. {!ha.configured && 'In Home Assistant, open your profile, then Security, and create a long-lived access token.'}</p>
       {ha.configured ? (
         <><p className={ha.connected ? 'good' : 'problem'}>{ha.connected ? `Connected to ${ha.url}.` : ha.error ?? 'Connecting.'}</p>
           <button type="button" disabled={busy} onClick={() => void run(() => api.settings({ homeAssistant: null }))}>Disconnect</button></>

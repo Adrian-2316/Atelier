@@ -105,7 +105,7 @@ function Details({ device, home, onPlace, onShow }: { device: Device; home: Home
         {onPlace && <button type="button" onClick={onPlace}>Move on the map</button>}
         {onShow && <button type="button" onClick={onShow}>Show on the map</button>}
         {sure
-          ? <button type="button" className="danger" disabled={busy} onClick={() => void run(() => api.removeDevice(device.id))}>Yes, remove it from Lar</button>
+          ? <button type="button" className="danger" disabled={busy} onClick={() => void run(() => api.removeDevice(device.id))}>Yes, remove it from Atelier Home</button>
           : <button type="button" className="quiet" onClick={() => setSure(true)}>Remove</button>}
       </div>
       <Problem>{error}</Problem>

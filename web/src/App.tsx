@@ -18,7 +18,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
   const check = useCallback(() => api.session().then(s => { setSession(s); setError(null) }, e => setError(e.message)), [])
   useEffect(() => { void check() }, [check])
-  if (error) return <main className="gate"><h1>Lar</h1><Problem>{error}</Problem><button type="button" onClick={() => void check()}>Try again</button></main>
+  if (error) return <main className="gate"><h1>Atelier Home</h1><Problem>{error}</Problem><button type="button" onClick={() => void check()}>Try again</button></main>
   if (!session) return null
   if (!session.user) return <Gate setup={session.setupNeeded} onDone={check} />
   return <Home user={session.user} onSignedOut={check} />
@@ -33,7 +33,7 @@ function Gate({ setup, onDone }: { setup: boolean; onDone: () => Promise<void> }
   }
   return (
     <main className="gate">
-      <h1>Lar</h1>
+      <h1>Atelier Home</h1>
       <p>{setup ? 'Create the account that runs this home. The setup code is in the console where you started the server.' : 'Sign in to your home.'}</p>
       <form onSubmit={submit}>
         {setup && <label>Setup code<input name="code" inputMode="numeric" autoComplete="off" required autoFocus /></label>}
@@ -82,7 +82,7 @@ function Home({ user, onSignedOut }: { user: string; onSignedOut: () => Promise<
     return () => { stopped = true; clearTimeout(retry); source.close() }
   }, [])
 
-  if (!home) return offline ? <main className="gate"><h1>Lar</h1><Problem>Can't reach your Lar server. Trying again.</Problem></main> : null
+  if (!home) return offline ? <main className="gate"><h1>Atelier Home</h1><Problem>Can't reach your Atelier Home server. Trying again.</Problem></main> : null
   if (editing) return <PlanEditor start={editing.plan} floor={editing.floorId} notice={editing.notice} onClose={() => { setEditing(null); setTab('map') }} />
 
   const show = (id: string) => { const d = home.devices.find(x => x.id === id); setDevice(id); setRoom(d?.roomId ?? null); setTab('map') }

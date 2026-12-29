@@ -80,7 +80,7 @@ export function AddDevice({ home, floorId, roomId, onClose }: { home: HomeSnapsh
             ))}
           </ul>
           {matches.length > 80 && <p className="hint">Showing 80 of {matches.length}. Search to find the rest.</p>}
-          {found && !matches.length && <p className="hint">{words ? 'Nothing matches that.' : 'Everything that Lar can handle is already added.'}</p>}
+          {found && !matches.length && <p className="hint">{words ? 'Nothing matches that.' : 'Everything that Atelier Home can handle is already added.'}</p>}
         </>
       )}
       <Problem>{error}</Problem>

@@ -1,6 +1,6 @@
 // Keeps a copy of the app's own files, so it opens at once and can say that the server is out of reach.
 // It never stores anything from /api: a home's state must always be live.
-const CACHE = 'lar-1'
+const CACHE = 'atelier-home-1'
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch', e => {

@@ -21,7 +21,7 @@ export async function fake(handler: (path: string, body: any, headers: Record<st
 }
 
 export async function start(options: { anthropicUrl?: string; behindProxy?: boolean } = {}) {
-  const dataDir = mkdtempSync(join(tmpdir(), 'lar-'))
+  const dataDir = mkdtempSync(join(tmpdir(), 'app-'))
   const app = createApp({ dataDir, webDir: dataDir, setupCode: '12345678', ...options })
   await new Promise<void>(r => app.server.listen(0, '127.0.0.1', r))
   const base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`
@@ -38,7 +38,7 @@ export async function start(options: { anthropicUrl?: string; behindProxy?: bool
     return { status: res.status, body: res.headers.get('content-type')?.includes('ndjson') ? lines.map(l => JSON.parse(l)) : JSON.parse(text) as any }
   }
   return {
-    app, base, call, dataDir,
+    server: app, base, call, dataDir,
     signIn: () => call('POST', '/api/setup', { code: '12345678', name: 'Ada', password: 'correct horse' }),
     forget: () => { cookie = '' },
     close: () => { app.close(); rmSync(dataDir, { recursive: true, force: true }) },

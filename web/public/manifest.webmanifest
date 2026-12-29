@@ -1,6 +1,6 @@
 {
-  "name": "Lar",
-  "short_name": "Lar",
+  "name": "Atelier Home",
+  "short_name": "Atelier",
   "description": "A 3D map and control centre for your home",
   "start_url": "/",
   "display": "standalone",

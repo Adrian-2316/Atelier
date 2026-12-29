@@ -22,13 +22,13 @@ export interface Options {
   setupCode?: string
   anthropicUrl?: string
   anthropicKey?: string
-  /** Set when a reverse proxy in front of Lar handles HTTPS. */
+  /** Set when a reverse proxy in front of Atelier Home handles HTTPS. */
   behindProxy?: boolean
 }
 
 type Handler = (c: { req: IncomingMessage; res: ServerResponse; params: string[]; query: URLSearchParams; body: () => Promise<Record<string, unknown>> }) => unknown
 
-const COOKIE = 'lar_session'
+const COOKIE = 'atelier_session'
 
 export function createApp(o: Options) {
   const db = openDb(o.dataDir)

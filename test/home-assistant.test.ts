@@ -68,29 +68,29 @@ test('connects, adds a device, controls it, and notices when it goes away', asyn
     if (path === '/api/services/water_heater/set_temperature') { state[0]!.attributes.temperature = body.temperature; return { body: [] } }
     return { status: 404, body: {} }
   })
-  const lar = await start()
+  const app = await start()
   try {
-    await lar.signIn()
-    const wrong = await lar.call('PUT', '/api/settings', { homeAssistant: { url: ha.url, token: 'wrong-token-123' } })
+    await app.signIn()
+    const wrong = await app.call('PUT', '/api/settings', { homeAssistant: { url: ha.url, token: 'wrong-token-123' } })
     assert.equal(wrong.status, 502)
     assert.match(wrong.body.error, /token/)
-    assert.equal((await lar.call('GET', '/api/home')).body.status.homeAssistant.configured, false)
+    assert.equal((await app.call('GET', '/api/home')).body.status.homeAssistant.configured, false)
 
-    const saved = await lar.call('PUT', '/api/settings', { homeAssistant: { url: ha.url, token: 'good-token-123' } })
+    const saved = await app.call('PUT', '/api/settings', { homeAssistant: { url: ha.url, token: 'good-token-123' } })
     assert.equal(saved.body.homeAssistant.connected, true)
     assert.ok(!JSON.stringify(saved.body).includes('good-token'))
 
-    assert.equal((await lar.call('GET', '/api/devices/discover')).body.length, 4)
-    const { body: boiler } = await lar.call('POST', '/api/devices', { source: 'home-assistant', externalId: 'water_heater.boiler' })
+    assert.equal((await app.call('GET', '/api/devices/discover')).body.length, 4)
+    const { body: boiler } = await app.call('POST', '/api/devices', { source: 'home-assistant', externalId: 'water_heater.boiler' })
     assert.equal(boiler.state.current, 52)
-    assert.equal((await lar.call('POST', `/api/devices/${boiler.id}/command`, { type: 'temperature', value: 60 })).body.state.target, 60)
-    assert.equal((await lar.call('POST', `/api/devices/${boiler.id}/command`, { type: 'temperature', value: 90 })).status, 400)
+    assert.equal((await app.call('POST', `/api/devices/${boiler.id}/command`, { type: 'temperature', value: 60 })).body.state.target, 60)
+    assert.equal((await app.call('POST', `/api/devices/${boiler.id}/command`, { type: 'temperature', value: 90 })).status, 400)
 
     up = false
-    await lar.app.devices.poll()
-    const home = (await lar.call('GET', '/api/home')).body
+    await app.server.devices.poll()
+    const home = (await app.call('GET', '/api/home')).body
     assert.equal(home.devices[0].state.online, false)
     assert.equal(home.status.homeAssistant.connected, false)
-    assert.equal((await lar.call('POST', `/api/devices/${boiler.id}/command`, { type: 'temperature', value: 50 })).status, 400)
-  } finally { lar.close(); ha.close() }
+    assert.equal((await app.call('POST', `/api/devices/${boiler.id}/command`, { type: 'temperature', value: 50 })).status, 400)
+  } finally { app.close(); ha.close() }
 })

@@ -17,7 +17,7 @@ const HIDDEN = /token|picture|password|secret|code|supported_|icon|friendly_name
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
 const label = (key: string) => { const s = key.replace(/_/g, ' '); return s[0]!.toUpperCase() + s.slice(1) }
 
-/** Translates one Home Assistant entity, or returns null for kinds that Lar doesn't handle. */
+/** Translates one Home Assistant entity, or returns null for kinds that Atelier Home doesn't handle. */
 export function fromEntity(e: Entity, temperatureUnit = '°C'): Discovered | null {
   const domain = e.entity_id.split('.')[0]!
   const kind = KINDS[domain]
