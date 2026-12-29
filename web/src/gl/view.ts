@@ -47,6 +47,7 @@ void main() {
 
 const SUN: Vec3 = unit([-0.55, 1, -0.35])
 const FOV = 0.6
+const SHADOW_SIZE = 2048
 export const HOME_YAW = 0.42
 const HOME_PITCH = 0.92
 const TOP_PITCH = 1.55
@@ -180,11 +181,13 @@ export class View {
     this.yaw = yaw; this.pitch = pitch
   }
 
+  /** The sun's view of the house, used to cast shadows. */
   private sunView(): Mat4 {
     const m = this.middle(), r = Math.hypot(this.box.x1 - this.box.x0, this.box.y1 - this.box.y0) / 2 + 2
     return multiply(ortho(r, 0, r * 4), lookAt([m[0] + SUN[0] * r * 2, m[1] + SUN[1] * r * 2, m[2] + SUN[2] * r * 2], m, [0, 0, -1]))
   }
 
+  /** Redraws the shadows if the mesh changed, then the ground, the house and the glass. */
   private render() {
     const { gl } = this
     if (!this.size.w || gl.isContextLost()) return
@@ -192,7 +195,7 @@ export class View {
     if (this.stale) {
       this.stale = false
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.depth.frame)
-      gl.viewport(0, 0, 2048, 2048)
+      gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE)
       gl.clear(gl.DEPTH_BUFFER_BIT)
       gl.enable(gl.DEPTH_TEST)
       gl.useProgram(this.shadow)
@@ -280,7 +283,7 @@ export class View {
   private shadowMap() {
     const { gl } = this, map = gl.createTexture()!, frame = gl.createFramebuffer()!
     gl.bindTexture(gl.TEXTURE_2D, map)
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 2048, 2048)
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW_SIZE, SHADOW_SIZE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)

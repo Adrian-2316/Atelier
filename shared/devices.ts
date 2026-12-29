@@ -63,6 +63,7 @@ export function approvalReason(device: Device, command: Command): string | null 
   return null
 }
 
+/** A few words saying what a command will do to the named device. */
 export function describe(name: string, c: Command, unit = '°C'): string {
   switch (c.type) {
     case 'power': return `Turn ${name} ${c.on ? 'on' : 'off'}`

@@ -6,6 +6,7 @@ export const ROOM_TYPES = [
 ] as const
 export type RoomType = (typeof ROOM_TYPES)[number]
 
+/** A named outline on a floor. */
 export interface Room {
   id: string
   name: string
@@ -14,6 +15,7 @@ export interface Room {
   points: Point[]
 }
 
+/** A door or window, drawn as a straight line from a to b, in metres. */
 export interface Opening {
   id: string
   kind: 'door' | 'window'
@@ -21,6 +23,7 @@ export interface Opening {
   b: Point
 }
 
+/** One storey of the home, with its rooms, doors and windows. */
 export interface Floor {
   id: string
   name: string
@@ -103,6 +106,7 @@ export interface Status {
   planModel: string
 }
 
+/** The whole home as the server sends it. */
 export interface HomeSnapshot {
   name: string
   plan: Plan
@@ -118,6 +122,7 @@ export interface ChatItem {
   text: string
 }
 
+/** Either one device's new state or a fresh copy of the home. */
 export type ServerEvent =
   | { type: 'state'; id: string; state: DeviceState }
   | { type: 'home'; home: HomeSnapshot }
