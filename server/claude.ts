@@ -1,3 +1,4 @@
+/** A failure whose message is written to be shown to the user. */
 export class ClaudeError extends Error {}
 
 export type Block =

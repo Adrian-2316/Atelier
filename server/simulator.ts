@@ -17,6 +17,7 @@ export function freshState(kind: DeviceKind): DeviceState {
   }
 }
 
+/** Returns a new state with the command applied. The given state is left as it was. */
 export function applyCommand(kind: DeviceKind, s: DeviceState, c: Command): DeviceState {
   const next: DeviceState = { ...s, info: { ...s.info } }
   switch (c.type) {
@@ -29,6 +30,7 @@ export function applyCommand(kind: DeviceKind, s: DeviceState, c: Command): Devi
   return settle(kind, next)
 }
 
+/** Updates the readouts that follow from the state, such as power use or the burner. */
 function settle(kind: DeviceKind, s: DeviceState): DeviceState {
   const info = { ...s.info }
   if (kind === 'light') info.Power = `${s.on ? Math.round(((s.brightness ?? 100) / 100) * 9) : 0} W`

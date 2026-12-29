@@ -56,6 +56,7 @@ export class Devices {
   stop() { this.timers.forEach(clearInterval) }
 
   list(): Device[] { return [...this.devices.values()] }
+  /** Returns the device with this id, or throws a 404. */
   get(id: string): Device {
     const d = this.devices.get(id)
     if (!d) throw new HttpError(404, 'That device no longer exists.')
@@ -128,11 +129,13 @@ export class Devices {
     this.db.prepare('insert or replace into readings values (?, ?, ?)').run(d.id, at, value)
   }
 
+  /** The readings recorded for a device over the last hours, oldest first. */
   history(id: string, hours: number) {
     this.get(id)
     return this.db.prepare('select at, value from readings where device_id = ? and at > ? order by at').all(id, Date.now() - hours * 3_600_000) as unknown as { at: number; value: number }[]
   }
 
+  /** Checks a command, then runs it on the simulator or through Home Assistant. */
   async command(id: string, input: unknown): Promise<Device> {
     const d = this.get(id)
     const c: Command = checkCommand(d, input)
@@ -168,6 +171,7 @@ export class Devices {
     return [cx, cy]
   }
 
+  /** Works out the floor, room and position asked for in a request body. */
   place(body: Record<string, unknown>): Pick<Device, 'floorId' | 'roomId' | 'position'> {
     const floor = this.plan().floors.find(f => f.id === body.floorId)
     if (!floor) return { floorId: null, roomId: null, position: null }

@@ -97,6 +97,7 @@ export function toService(entityId: string, c: Command, state: DeviceState): { d
 
 export class HomeAssistantError extends Error {}
 
+/** Checks a typed address and drops any query, fragment and trailing slashes. */
 export function cleanUrl(input: string): string {
   let url: URL
   try { url = new URL(input.trim()) } catch { throw new HomeAssistantError('Enter the full address, such as http://homeassistant.local:8123') }
@@ -110,6 +111,7 @@ export class HomeAssistant {
   unit: string | null = null
   constructor(url: string, token: string) { this.url = url; this.token = token }
 
+  /** Sends one request to the REST API: a GET without a body, a POST with one. */
   async call(path: string, body?: unknown): Promise<unknown> {
     let res: Response
     try {
