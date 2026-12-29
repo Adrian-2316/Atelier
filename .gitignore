@@ -4,5 +4,8 @@ dist/
 # Your home's database and encryption key, and local settings
 data/
 .env
+# Editor folders
+.idea/
+.vscode/
 # Logs
 *.log
