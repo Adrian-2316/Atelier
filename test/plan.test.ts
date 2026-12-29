@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { area, carryOpenings, centre, contains, parsePlan, PlanError, snapFloor, wallsOf } from '../shared/plan.ts'
+import { area, bounds, carryOpenings, centre, contains, parsePlan, PlanError, snapFloor, wallsOf } from '../shared/plan.ts'
 import type { Floor, Point } from '../shared/types.ts'
 import { jpegSize, toDraft } from '../server/planner.ts'
 
@@ -77,4 +77,18 @@ test("Claude's pixels become metres that start at zero", () => {
 test('only JPEG data has a size', () => {
   assert.equal(jpegSize(Buffer.from('not an image at all')), null)
   assert.deepEqual(jpegSize(Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0, 100, 1, 44, 3, 0, 0, 0, 0])), { width: 300, height: 100 })
+})
+
+test('the bounds of a floor cover all of its rooms', () => {
+  assert.deepEqual(bounds({ id: 'f', name: 'f', rooms: [rect('a', 1, 2, 4, 3), rect('b', 5, 0, 3, 3)], openings: [] }), { x0: 1, y0: 0, x1: 8, y1: 5 })
+  // An empty floor still gets an area to draw in.
+  assert.deepEqual(bounds({ id: 'f', name: 'f', rooms: [], openings: [] }), { x0: 0, y0: 0, x1: 10, y1: 8 })
+})
+
+test('missing names and unknown room types get defaults', () => {
+  const room = { ...rect('a', 0, 0, 2, 2), name: '  ', type: 'ballroom' }
+  const floor = parsePlan({ floors: [{ id: 'f', rooms: [room], openings: [] }] }).floors[0]!
+  assert.equal(floor.name, 'Floor 1')
+  assert.equal(floor.rooms[0]!.name, 'Room')
+  assert.equal(floor.rooms[0]!.type, 'other')
 })
