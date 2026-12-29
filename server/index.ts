@@ -1,0 +1,22 @@
+import { networkInterfaces } from 'node:os'
+import { resolve } from 'node:path'
+import { createApp } from './app.ts'
+
+const port = Number(process.env.PORT) || 4600
+const host = process.env.HOST || '0.0.0.0'
+const app = createApp({
+  dataDir: resolve(process.env.DATA_DIR || 'data'),
+  webDir: resolve(import.meta.dirname, '../dist'),
+  anthropicKey: process.env.ANTHROPIC_API_KEY || undefined,
+  behindProxy: process.env.BEHIND_PROXY === 'true',
+})
+
+app.server.listen(port, host, () => {
+  console.log(`Lar is running at http://localhost:${port}`)
+  if (host === '0.0.0.0')
+    for (const list of Object.values(networkInterfaces()))
+      for (const a of list ?? []) if (a.family === 'IPv4' && !a.internal) console.log(`On your phone, on the same Wi-Fi: http://${a.address}:${port}`)
+  if (app.auth.setupNeeded()) console.log(`\nSetup code: ${app.auth.setupCode}\nYou need it once, to create your account.\n`)
+})
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => { app.close(); process.exit(0) })

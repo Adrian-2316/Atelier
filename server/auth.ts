@@ -1,0 +1,85 @@
+import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from 'node:crypto'
+import { promisify } from 'node:util'
+import type { Db } from './db.ts'
+import { HttpError } from './http.ts'
+
+const derive = promisify(scrypt) as (password: string, salt: Buffer, length: number) => Promise<Buffer>
+const sha = (s: string) => createHash('sha256').update(s).digest('hex')
+export const SESSION_DAYS = 60
+
+export class Auth {
+  db: Db
+  /** Printed in the server's console, so only someone with access to it can claim the home. */
+  setupCode: string
+  failures = new Map<string, { count: number; until: number }>()
+
+  constructor(db: Db, setupCode?: string) {
+    this.db = db
+    this.setupCode = setupCode ?? String(randomInt(1e8)).padStart(8, '0')
+  }
+
+  setupNeeded(): boolean {
+    return !this.db.prepare('select 1 from users limit 1').get()
+  }
+
+  /** Slows down guessing: after 5 wrong tries, wait a minute. */
+  throttle(who: string) {
+    const f = this.failures.get(who)
+    if (f && f.count >= 5 && f.until > Date.now()) throw new HttpError(429, 'Too many tries. Wait a minute and try again.')
+    if (f && f.until <= Date.now()) this.failures.delete(who)
+  }
+  failed(who: string) {
+    const count = (this.failures.get(who)?.count ?? 0) + 1
+    if (this.failures.size > 5000) this.failures.clear()
+    this.failures.set(who, { count, until: Date.now() + 60_000 })
+  }
+
+  async setup(who: string, code: unknown, name: unknown, password: unknown): Promise<string> {
+    if (!this.setupNeeded()) throw new HttpError(409, 'This home already has an owner. Sign in instead.')
+    this.throttle(who)
+    this.throttle('setup')
+    if (typeof code !== 'string' || !timingSafeEqual(Buffer.from(sha(code.trim())), Buffer.from(sha(this.setupCode)))) {
+      this.failed(who)
+      this.failed('setup')
+      throw new HttpError(403, "That setup code isn't right. It's in the server's console.")
+    }
+    if (typeof name !== 'string' || !name.trim() || name.length > 40) throw new HttpError(400, 'Enter your name.')
+    if (typeof password !== 'string' || password.length < 10 || password.length > 200) throw new HttpError(400, 'Use a password with at least 10 characters.')
+    const salt = randomBytes(16)
+    const hash = await derive(password, salt, 32)
+    // Checked again: two setups could have been waiting on scrypt together.
+    if (!this.setupNeeded()) throw new HttpError(409, 'This home already has an owner. Sign in instead.')
+    const { lastInsertRowid } = this.db.prepare('insert into users (name, salt, hash) values (?, ?, ?)').run(name.trim(), salt, hash)
+    return this.startSession(Number(lastInsertRowid))
+  }
+
+  async login(who: string, name: unknown, password: unknown): Promise<string> {
+    this.throttle(who)
+    if (typeof name !== 'string' || typeof password !== 'string' || password.length > 200) throw new HttpError(400, 'Enter your name and password.')
+    const user = this.db.prepare('select id, salt, hash from users where name = ?').get(name.trim()) as { id: number; salt: Uint8Array; hash: Uint8Array } | undefined
+    const hash = await derive(password, Buffer.from(user?.salt ?? randomBytes(16)), 32)
+    if (!user || !timingSafeEqual(hash, Buffer.from(user.hash))) {
+      this.failed(who)
+      throw new HttpError(401, "That name and password don't match.")
+    }
+    this.failures.delete(who)
+    return this.startSession(user.id)
+  }
+
+  startSession(userId: number): string {
+    const token = randomBytes(32).toString('base64url')
+    this.db.prepare('delete from sessions where expires < ?').run(Date.now())
+    this.db.prepare('insert into sessions values (?, ?, ?)').run(sha(token), userId, Date.now() + SESSION_DAYS * 86_400_000)
+    return token
+  }
+
+  user(token: string | undefined): { id: number; name: string } | null {
+    if (!token) return null
+    return (this.db.prepare('select u.id, u.name from sessions s join users u on u.id = s.user_id where s.token_hash = ? and s.expires > ?')
+      .get(sha(token), Date.now()) as { id: number; name: string } | undefined) ?? null
+  }
+
+  logout(token: string | undefined) {
+    if (token) this.db.prepare('delete from sessions where token_hash = ?').run(sha(token))
+  }
+}
