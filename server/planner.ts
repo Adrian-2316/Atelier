@@ -92,24 +92,24 @@ export async function readPlan(claude: Claude, model: string, input: { image?: B
 /** Turns the model's answer, in drawing units, into a floor in metres. */
 export function toDraft(raw: Raw, floorName: string): Draft {
   if (!raw.is_floor_plan || !raw.rooms.length) throw new PlanError(raw.problem || "That doesn't look like a floor plan.")
-  const perUnit = raw.scale.metres / raw.scale.units
-  if (!Number.isFinite(perUnit) || perUnit <= 0) throw new PlanError("Couldn't work out the size of the plan. Add one measurement in the notes.")
+  const metresPerUnit = raw.scale.metres / raw.scale.units
+  if (!Number.isFinite(metresPerUnit) || metresPerUnit <= 0) throw new PlanError("Couldn't work out the size of the plan. Add one measurement in the notes.")
   const corners = raw.rooms.flatMap(r => r.corners)
   const x0 = Math.min(...corners.map(c => c.x)), y0 = Math.min(...corners.map(c => c.y))
-  const metres = (p: { x: number; y: number }): Point => [(p.x - x0) * perUnit, (p.y - y0) * perUnit]
+  const toMetres = (p: { x: number; y: number }): Point => [(p.x - x0) * metresPerUnit, (p.y - y0) * metresPerUnit]
   const id = () => randomUUID().slice(0, 8)
   const parsed = parsePlan({
     floors: [{
       id: id(), name: floorName,
       // Ducts and slivers are too small to be rooms. One of them shouldn't cost the whole reading.
-      rooms: raw.rooms.map(r => ({ id: id(), name: r.name, type: r.type, points: r.corners.map(metres) })).filter(r => r.points.length >= 3 && area(r.points) >= 0.25),
-      openings: raw.openings.map(o => ({ id: id(), kind: o.kind, a: metres(o.from), b: metres(o.to) })),
+      rooms: raw.rooms.map(r => ({ id: id(), name: r.name, type: r.type, points: r.corners.map(toMetres) })).filter(r => r.points.length >= 3 && area(r.points) >= 0.25),
+      openings: raw.openings.map(o => ({ id: id(), kind: o.kind, a: toMetres(o.from), b: toMetres(o.to) })),
     }],
   })
   const floor = snapFloor(parsed.floors[0]!)
   if (!floor.rooms.length) throw new PlanError("Couldn't make out any rooms. Try a sharper image.")
-  const b = bounds(floor)
-  if (b.x1 - b.x0 > 200 || b.y1 - b.y0 > 200) throw new PlanError('The plan came out over 200 metres wide. Add one measurement in the notes and try again.')
+  const extent = bounds(floor)
+  if (extent.x1 - extent.x0 > 200 || extent.y1 - extent.y0 > 200) throw new PlanError('The plan came out over 200 metres wide. Add one measurement in the notes and try again.')
   return { floor, measured: raw.scale.measured }
 }
 

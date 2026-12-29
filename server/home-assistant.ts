@@ -35,8 +35,8 @@ export function fromEntity(e: Entity, temperatureUnit = '°C'): Discovered | nul
       const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : []
       state.on = e.state === 'on'
       state.dimmable = modes.some(m => m !== 'onoff' && m !== 'unknown')
-      const b = num(a.brightness)
-      if (b !== undefined) state.brightness = Math.max(1, Math.round((b / 255) * 100))
+      const level = num(a.brightness)
+      if (level !== undefined) state.brightness = Math.max(1, Math.round((level / 255) * 100))
       break
     }
     case 'thermostat':
@@ -50,8 +50,8 @@ export function fromEntity(e: Entity, temperatureUnit = '°C'): Discovered | nul
       state.info = { ...state.info, Mode: label(e.state) }
       break
     case 'sensor': {
-      const n = e.state.trim() === '' ? NaN : Number(e.state)
-      state.value = Number.isFinite(n) ? n : e.state.slice(0, 80)
+      const parsed = e.state.trim() === '' ? NaN : Number(e.state)
+      state.value = Number.isFinite(parsed) ? parsed : e.state.slice(0, 80)
       if (typeof a.unit_of_measurement === 'string') state.unit = a.unit_of_measurement
       break
     }

@@ -139,9 +139,9 @@ export class Assistant {
         if (!results.length) return
         this.save({ role: 'user', content: results })
       }
-      const text2 = "I stopped here because this was taking too many steps. Tell me what's still left to do."
-      this.save({ role: 'assistant', content: [{ type: 'text', text: text2 }] })
-      progress({ role: 'assistant', text: text2 })
+      const stopped = "I stopped here because this was taking too many steps. Tell me what's still left to do."
+      this.save({ role: 'assistant', content: [{ type: 'text', text: stopped }] })
+      progress({ role: 'assistant', text: stopped })
     } finally {
       this.busy = false
       this.changed()

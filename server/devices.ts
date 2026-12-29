@@ -84,14 +84,14 @@ export class Devices {
     if (!ha) return
     const before = `${this.haConnected}${this.haError}`
     try {
-      const found = new Map((await ha.discover()).map(d => [d.externalId, d]))
+      const reported = new Map((await ha.discover()).map(d => [d.externalId, d]))
       if (this.ha !== ha) return
       this.haConnected = true
       this.haError = null
       for (const d of this.devices.values()) {
         if (d.source !== 'home-assistant') continue
-        const now = found.get(d.externalId!)
-        this.update(d, now && now.kind === d.kind ? now.state : { ...d.state, online: false })
+        const latest = reported.get(d.externalId!)
+        this.update(d, latest && latest.kind === d.kind ? latest.state : { ...d.state, online: false })
       }
     } catch (error) {
       if (this.ha !== ha) return
@@ -138,13 +138,13 @@ export class Devices {
   /** Checks a command, then runs it on the simulator or through Home Assistant. */
   async command(id: string, input: unknown): Promise<Device> {
     const d = this.get(id)
-    const c: Command = checkCommand(d, input)
+    const command: Command = checkCommand(d, input)
     if (d.source === 'simulated') {
-      this.update(d, applyCommand(d.kind, d.state, c))
+      this.update(d, applyCommand(d.kind, d.state, command))
       return d
     }
     if (!this.ha) throw new HttpError(409, 'Home Assistant is not connected.')
-    await this.ha.command(d.externalId!, c, d.state)
+    await this.ha.command(d.externalId!, command, d.state)
     // A read that began before the command would bring back the old state.
     await this.polling
     await this.poll()
@@ -162,9 +162,9 @@ export class Devices {
     const room = this.plan().floors.find(f => f.id === floorId)?.rooms.find(r => r.id === roomId)
     if (!room) return null
     const [cx, cy] = centre(room.points)
-    const n = this.list().filter(d => d.roomId === roomId).length
-    if (n === 0) return [cx, cy]
-    for (let i = n; i < n + 24; i++) {
+    const taken = this.list().filter(d => d.roomId === roomId).length
+    if (taken === 0) return [cx, cy]
+    for (let i = taken; i < taken + 24; i++) {
       const p: Point = [cx + Math.cos(i * 2.4) * 0.55 * Math.sqrt(i), cy + Math.sin(i * 2.4) * 0.55 * Math.sqrt(i)]
       if (roomAt({ id: '', name: '', rooms: [room], openings: [] }, p)) return p
     }
