@@ -11,12 +11,13 @@ import type { Vec3 } from './gl/math.ts'
 import { Icon } from './ui.tsx'
 
 const rgb = (hex: string): Vec3 => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as Vec3
+const tints = (colours: Record<string, string>) => Object.fromEntries(Object.entries(colours).map(([type, hex]) => [type, rgb(hex)]))
 const DAY: { look: Look; light: Light } = {
-  look: { floor: rgb('#e9edeb'), floorSelected: rgb('#b5d3ca'), wall: rgb('#f7f9f8'), cut: rgb('#223638'), slab: rgb('#c4cfcc'), glass: rgb('#8fb9cc') },
+  look: { floor: rgb('#e9edeb'), floorSelected: rgb('#b5d3ca'), floors: tints({ living: '#eee3d2', kitchen: '#e2e8d8', dining: '#eee0d8', bedroom: '#e3e1ee', bathroom: '#d6e8ee', office: '#e8e6da', laundry: '#dbe3e8', terrace: '#d9e6d5' }), wall: rgb('#f7f9f8'), cut: rgb('#223638'), slab: rgb('#c4cfcc'), glass: rgb('#8fb9cc') },
   light: { ground: rgb('#dce3e1'), sky: 0.86, sun: 0.2, lamp: [0.2, 0.02, -0.42] },
 }
 const NIGHT: { look: Look; light: Light } = {
-  look: { floor: rgb('#7f9494'), floorSelected: rgb('#5fae9c'), wall: rgb('#93a7a7'), cut: rgb('#dfe9e6'), slab: rgb('#5d7272'), glass: rgb('#86a9ba') },
+  look: { floor: rgb('#7f9494'), floorSelected: rgb('#5fae9c'), floors: tints({ living: '#948976', kitchen: '#849276', dining: '#93807a', bedroom: '#827f98', bathroom: '#6f919b', office: '#8d8a76', laundry: '#758a94', terrace: '#749070' }), wall: rgb('#93a7a7'), cut: rgb('#dfe9e6'), slab: rgb('#5d7272'), glass: rgb('#86a9ba') },
   light: { ground: rgb('#172224'), sky: 0.52, sun: 0.14, lamp: [0.72, 0.46, 0.1] },
 }
 
