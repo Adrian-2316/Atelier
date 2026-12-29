@@ -64,6 +64,8 @@ nav button[aria-current] { color: var(--ink); background: var(--tint); }
 .count { min-width: 1.25rem; padding: 0 0.3rem; border-radius: 0.7rem; background: var(--lamp); color: var(--on-lamp); font-size: 0.8125rem; font-weight: 700; line-height: 1.25rem; text-align: center; }
 .offline { padding: 0.5rem 1rem; background: var(--red-tint); color: var(--red); font-weight: 500; }
 .approvals-top { padding: 0.75rem 1rem 0; display: grid; gap: 0.5rem; }
+.approvals-top:empty { display: none; }
+.approval.failed { border-color: var(--red); justify-items: start; }
 .approval { display: grid; gap: 0.75rem; padding: 0.875rem 1rem; background: var(--paper); border-left: 5px solid var(--lamp); }
 
 .map-page { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 23rem; }

@@ -8,7 +8,7 @@ import { HomeMap } from './HomeMap.tsx'
 import { Icon, Problem, useAction } from './ui.tsx'
 
 export function MapPage({ home, room, setRoom, device, setDevice, onEdit }: {
-  home: HomeSnapshot; room: string | null; setRoom: (id: string | null) => void; device: string | null; setDevice: (id: string | null) => void; onEdit: () => void
+  home: HomeSnapshot; room: string | null; setRoom: (id: string | null) => void; device: string | null; setDevice: (id: string | null) => void; onEdit: (floorId: string) => void
 }) {
   const { floors } = home.plan
   const chosen = floors.find(f => f.rooms.some(r => r.id === room))
@@ -57,7 +57,7 @@ export function MapPage({ home, room, setRoom, device, setDevice, onEdit }: {
             <ul className="rooms">
               {floor.rooms.map(r => <li key={r.id}><button type="button" onClick={() => pickRoom(r.id)}><strong>{r.name}</strong><span>{digest(inside(r))}</span></button></li>)}
             </ul>
-            <div className="actions"><button type="button" onClick={onEdit}>Edit the plan</button><button type="button" onClick={() => setAdding(true)}>Add a device</button></div>
+            <div className="actions"><button type="button" onClick={() => onEdit(floor.id)}>Edit the plan</button><button type="button" onClick={() => setAdding(true)}>Add a device</button></div>
           </>
         )}
       </aside>

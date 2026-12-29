@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChatItem, HomeSnapshot } from '../../shared/types.ts'
 import { api } from './api.ts'
+import type { ApiError } from './api.ts'
 import { Approvals } from './App.tsx'
 import { Problem, useAction } from './ui.tsx'
 
 export function Assistant({ home, onSettings }: { home: HomeSnapshot; onSettings: () => void }) {
   const [items, setItems] = useState<ChatItem[] | null>(null)
   const [text, setText] = useState('')
-  const { busy, error, run } = useAction()
+  const { busy: sending, error, run } = useAction()
+  const busy = sending || home.chatBusy
   const end = useRef<HTMLDivElement>(null)
   const waiting = home.approvals.length
-  useEffect(() => { if (!busy) api.chat().then(setItems, () => setItems(i => i ?? [])) }, [waiting])
+  // Also catches up when you come back while it is still answering, or when someone uses the chat on another screen.
+  useEffect(() => { if (!sending) api.chat().then(setItems, () => setItems(i => i ?? [])) }, [waiting, home.chatBusy, sending])
   // In braces: newer browsers return a promise here, and React would take it for a cleanup function.
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [items, busy, waiting])
 
@@ -18,7 +21,12 @@ export function Assistant({ home, onSettings }: { home: HomeSnapshot; onSettings
     if (!message.trim() || busy) return
     setText('')
     setItems(i => [...(i ?? []), { role: 'user', text: message.trim() }])
-    void run(() => api.ask(message.trim(), item => setItems(i => [...(i ?? []), item])))
+    void run(async () => {
+      try { await api.ask(message.trim(), item => setItems(i => [...(i ?? []), item])) } catch (e) {
+        if ((e as ApiError).status !== 502) setText(t => t || message) // it never reached the assistant
+        throw e
+      }
+    })
   }
   const heat = home.devices.find(d => d.kind === 'boiler' || d.kind === 'thermostat')
   const ideas = ['What is on right now?', 'Turn off all the lights', ...(heat ? [`How is the ${heat.name.toLowerCase()} doing?`] : [])]

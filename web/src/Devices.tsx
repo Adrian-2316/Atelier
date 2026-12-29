@@ -18,7 +18,7 @@ export function DevicesPage({ home, onShow, onSettings }: { home: HomeSnapshot; 
     { id: 'none', name: 'Not on the map', devices: home.devices.filter(d => !d.roomId) },
   ].filter(g => g.devices.length)
   const ha = home.status.homeAssistant
-  const card = (d: Device) => <DeviceCard key={d.id} device={d} home={home} open={open === d.id} onToggle={() => setOpen(open === d.id ? null : d.id)} onPlace={d.roomId ? () => onShow(d.id) : undefined} />
+  const card = (d: Device) => <DeviceCard key={d.id} device={d} home={home} open={open === d.id} onToggle={() => setOpen(open === d.id ? null : d.id)} onShow={d.roomId ? () => onShow(d.id) : undefined} />
   return (
     <main className="page">
       <header className="page-top"><h1>Devices</h1><button type="button" className="primary" onClick={() => setAdding(true)}>Add a device</button></header>

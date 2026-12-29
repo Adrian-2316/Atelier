@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { area, centre, contains, parsePlan, PlanError, snapFloor, wallsOf } from '../shared/plan.ts'
+import { area, carryOpenings, centre, contains, parsePlan, PlanError, snapFloor, wallsOf } from '../shared/plan.ts'
 import type { Floor, Point } from '../shared/types.ts'
 import { jpegSize, toDraft } from '../server/planner.ts'
 
@@ -40,6 +40,16 @@ test('the centre of an L-shaped room is inside it', () => {
   assert.equal(area(l), 9 + 6.75)
 })
 
+test('doors and windows go along when their wall moves', () => {
+  const before: Floor = {
+    id: 'f', name: 'f', rooms: [rect('a', 0, 0, 4, 3), rect('b', 4, 0, 3, 3)],
+    openings: [{ id: 'w', kind: 'window', a: [5, 0], b: [6, 0] }, { id: 'd', kind: 'door', a: [4, 1], b: [4, 1.8] }],
+  }
+  const after = carryOpenings(before, { ...before, rooms: [before.rooms[0]!, rect('b', 6, 1, 3, 3)] })
+  assert.deepEqual(after.openings[0], { id: 'w', kind: 'window', a: [7, 1], b: [8, 1] })
+  assert.deepEqual(after.openings[1], before.openings[1]) // room a still has this wall
+})
+
 test('bad plans are refused', () => {
   const floor = (rooms: unknown) => ({ floors: [{ id: 'f', name: 'f', rooms, openings: [] }] })
   for (const bad of [null, {}, floor([{ id: 'a', points: [[0, 0], [1, 1]] }]), floor([{ id: 'a', points: [[0, 0], [NaN, 0], [1, 1]] }]),
@@ -53,6 +63,7 @@ test("Claude's pixels become metres that start at zero", () => {
     is_floor_plan: true, problem: '', scale: { units: 100, metres: 1, measured: true },
     rooms: [
       { name: 'Kitchen', type: 'kitchen', corners: [c(200, 100), c(600, 100), c(600, 400), c(200, 400)] },
+      { name: 'Duct', type: 'other', corners: [c(900, 100), c(930, 100), c(930, 130), c(900, 130)] },
       { name: 'Hall', type: 'hall', corners: [c(610, 100), c(900, 100), c(900, 400), c(610, 400)] },
     ],
     openings: [{ kind: 'door', from: c(605, 200), to: c(605, 290) }],

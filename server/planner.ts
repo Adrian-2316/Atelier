@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { bounds, parsePlan, PlanError, snapFloor } from '../shared/plan.ts'
+import { area, bounds, parsePlan, PlanError, snapFloor } from '../shared/plan.ts'
 import { ROOM_TYPES } from '../shared/types.ts'
 import type { Floor, Point } from '../shared/types.ts'
 import { assertUsable, ClaudeError } from './claude.ts'
@@ -100,7 +100,8 @@ export function toDraft(raw: Raw, floorName: string): Draft {
   const parsed = parsePlan({
     floors: [{
       id: id(), name: floorName,
-      rooms: raw.rooms.filter(r => r.corners.length >= 3).map(r => ({ id: id(), name: r.name, type: r.type, points: r.corners.map(metres) })),
+      // Ducts and slivers are too small to be rooms. One of them shouldn't cost the whole reading.
+      rooms: raw.rooms.map(r => ({ id: id(), name: r.name, type: r.type, points: r.corners.map(metres) })).filter(r => r.points.length >= 3 && area(r.points) >= 0.25),
       openings: raw.openings.map(o => ({ id: id(), kind: o.kind, a: metres(o.from), b: metres(o.to) })),
     }],
   })

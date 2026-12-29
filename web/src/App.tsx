@@ -51,7 +51,7 @@ function Home({ user, onSignedOut }: { user: string; onSignedOut: () => Promise<
   const [home, setHome] = useState<HomeSnapshot | null>(null)
   const [offline, setOffline] = useState(false)
   const [tab, setTab] = useState<Tab>('map')
-  const [editing, setEditing] = useState<{ plan: Plan; notice?: string } | null>(null)
+  const [editing, setEditing] = useState<{ plan: Plan; notice?: string; floorId?: string } | null>(null)
   const [room, setRoom] = useState<string | null>(null)
   const [device, setDevice] = useState<string | null>(null)
   const signedOut = useRef(onSignedOut)
@@ -83,7 +83,7 @@ function Home({ user, onSignedOut }: { user: string; onSignedOut: () => Promise<
   }, [])
 
   if (!home) return offline ? <main className="gate"><h1>Lar</h1><Problem>Can't reach your Lar server. Trying again.</Problem></main> : null
-  if (editing) return <PlanEditor start={editing.plan} notice={editing.notice} onClose={() => { setEditing(null); setTab('map') }} />
+  if (editing) return <PlanEditor start={editing.plan} floor={editing.floorId} notice={editing.notice} onClose={() => { setEditing(null); setTab('map') }} />
 
   const show = (id: string) => { const d = home.devices.find(x => x.id === id); setDevice(id); setRoom(d?.roomId ?? null); setTab('map') }
   return (
@@ -99,9 +99,9 @@ function Home({ user, onSignedOut }: { user: string; onSignedOut: () => Promise<
         </nav>
       </header>
       {offline && <p className="offline" role="status">Not connected to your home. What you see may be out of date.</p>}
-      {tab !== 'chat' && home.approvals.length > 0 && <div className="approvals-top"><Approvals list={home.approvals} /></div>}
+      {tab !== 'chat' && <div className="approvals-top"><Approvals list={home.approvals} /></div>}
       {tab === 'map' && (home.plan.floors.length
-        ? <MapPage home={home} room={room} setRoom={setRoom} device={device} setDevice={setDevice} onEdit={() => setEditing({ plan: home.plan })} />
+        ? <MapPage home={home} room={room} setRoom={setRoom} device={device} setDevice={setDevice} onEdit={floorId => setEditing({ plan: home.plan, floorId })} />
         : <Welcome home={home} onPlan={(plan, notice) => setEditing({ plan, notice })} onSettings={() => setTab('settings')} />)}
       {tab === 'devices' && <DevicesPage home={home} onShow={show} onSettings={() => setTab('settings')} />}
       {tab === 'chat' && <Assistant home={home} onSettings={() => setTab('settings')} />}
@@ -111,7 +111,8 @@ function Home({ user, onSignedOut }: { user: string; onSignedOut: () => Promise<
 }
 
 export function Approvals({ list }: { list: Approval[] }) {
-  const { busy, error, run } = useAction()
+  // Always on the page, even with an empty list: a request that fails is already off the list when its error arrives.
+  const { busy, error, run, setError } = useAction()
   return (
     <>
       {list.map(a => (
@@ -123,7 +124,7 @@ export function Approvals({ list }: { list: Approval[] }) {
           </div>
         </section>
       ))}
-      <Problem>{error}</Problem>
+      {error && <section className="approval failed" role="alert"><p><strong>That didn't work.</strong> {error}</p><button type="button" onClick={() => setError(null)}>OK</button></section>}
     </>
   )
 }

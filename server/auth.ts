@@ -22,25 +22,21 @@ export class Auth {
     return !this.db.prepare('select 1 from users limit 1').get()
   }
 
-  /** Slows down guessing: after 5 wrong tries, wait a minute. */
-  throttle(who: string) {
-    const f = this.failures.get(who)
-    if (f && f.count >= 5 && f.until > Date.now()) throw new HttpError(429, 'Too many tries. Wait a minute and try again.')
-    if (f && f.until <= Date.now()) this.failures.delete(who)
-  }
-  failed(who: string) {
-    const count = (this.failures.get(who)?.count ?? 0) + 1
-    if (this.failures.size > 5000) this.failures.clear()
-    this.failures.set(who, { count, until: Date.now() + 60_000 })
+  /**
+   * Slows down guessing: 5 tries a minute from one address, and 30 from everywhere together, since an address can be faked.
+   * A try counts before its password is checked, so sending many at once doesn't help.
+   */
+  attempt(who: string, limits: [string, number][] = [[who, 5], ['everyone', 30]]) {
+    const now = Date.now()
+    for (const [key, f] of this.failures) if (f.until <= now) this.failures.delete(key)
+    if (limits.some(([key, limit]) => (this.failures.get(key)?.count ?? 0) >= limit)) throw new HttpError(429, 'Too many tries. Wait a minute and try again.')
+    for (const [key] of limits) this.failures.set(key, { count: (this.failures.get(key)?.count ?? 0) + 1, until: now + 60_000 })
   }
 
   async setup(who: string, code: unknown, name: unknown, password: unknown): Promise<string> {
     if (!this.setupNeeded()) throw new HttpError(409, 'This home already has an owner. Sign in instead.')
-    this.throttle(who)
-    this.throttle('setup')
+    this.attempt(who, [[who, 5], ['setup', 10]])
     if (typeof code !== 'string' || !timingSafeEqual(Buffer.from(sha(code.trim())), Buffer.from(sha(this.setupCode)))) {
-      this.failed(who)
-      this.failed('setup')
       throw new HttpError(403, "That setup code isn't right. It's in the server's console.")
     }
     if (typeof name !== 'string' || !name.trim() || name.length > 40) throw new HttpError(400, 'Enter your name.')
@@ -49,19 +45,17 @@ export class Auth {
     const hash = await derive(password, salt, 32)
     // Checked again: two setups could have been waiting on scrypt together.
     if (!this.setupNeeded()) throw new HttpError(409, 'This home already has an owner. Sign in instead.')
+    this.failures.delete(who)
     const { lastInsertRowid } = this.db.prepare('insert into users (name, salt, hash) values (?, ?, ?)').run(name.trim(), salt, hash)
     return this.startSession(Number(lastInsertRowid))
   }
 
   async login(who: string, name: unknown, password: unknown): Promise<string> {
-    this.throttle(who)
+    this.attempt(who)
     if (typeof name !== 'string' || typeof password !== 'string' || password.length > 200) throw new HttpError(400, 'Enter your name and password.')
     const user = this.db.prepare('select id, salt, hash from users where name = ?').get(name.trim()) as { id: number; salt: Uint8Array; hash: Uint8Array } | undefined
     const hash = await derive(password, Buffer.from(user?.salt ?? randomBytes(16)), 32)
-    if (!user || !timingSafeEqual(hash, Buffer.from(user.hash))) {
-      this.failed(who)
-      throw new HttpError(401, "That name and password don't match.")
-    }
+    if (!user || !timingSafeEqual(hash, Buffer.from(user.hash))) throw new HttpError(401, "That name and password don't match.")
     this.failures.delete(who)
     return this.startSession(user.id)
   }

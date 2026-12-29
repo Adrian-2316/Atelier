@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { checkCommand } from '../shared/devices.ts'
 import { DEVICE_KINDS } from '../shared/types.ts'
-import type { Command, Device, DeviceKind, DeviceState, Discovered, Plan, Point } from '../shared/types.ts'
-import { centre, roomAt } from '../shared/plan.ts'
+import type { Command, Device, DeviceKind, DeviceState, Discovered, Plan, Point, Room } from '../shared/types.ts'
+import { bounds, centre, contains, roomAt, round } from '../shared/plan.ts'
 import type { Db } from './db.ts'
 import { HomeAssistant } from './home-assistant.ts'
 import { HttpError } from './http.ts'
@@ -107,14 +107,14 @@ export class Devices {
 
   update(d: Device, state: DeviceState) {
     const next = JSON.stringify(state)
-    if (next === JSON.stringify(d.state)) return
+    if (next === JSON.stringify(d.state)) return this.record(d) // a steady value is a reading too
     // The simulator moves by hundredths. Only tell screens about changes that they would show.
     const coarse = (s: DeviceState) => JSON.stringify(s, (_, v) => (typeof v === 'number' ? Math.round(v * 10) / 10 : v))
     const visible = coarse(state) !== coarse(d.state)
     d.state = state
+    this.record(d)
     if (!visible) return
     this.db.prepare('update devices set state = ? where id = ?').run(next, d.id)
-    this.record(d)
     this.changed(d.id, state)
   }
 
@@ -226,17 +226,30 @@ export class Devices {
     this.lastReading.delete(id)
   }
 
-  /** After the plan changes, puts each device in the room that is now under it. */
-  replace() {
+  /** After the plan changes, keeps each device in its room, and moves or stretches its place along with the room. */
+  replace(before: Plan) {
     const floors = this.plan().floors
+    const frame = (r: Room) => bounds({ id: '', name: '', rooms: [r], openings: [] })
     for (const d of this.devices.values()) {
-      const floor = floors.find(f => f.id === d.floorId)
-      const known = floor?.rooms.find(r => r.id === d.roomId)
-      const under = d.position && floor ? roomAt(floor, d.position) : undefined
-      if (!floor) Object.assign(d, { floorId: null, roomId: null, position: null })
-      else if (under) d.roomId = under.id
-      else if (known) d.position = centre(known.points)
-      else Object.assign(d, { roomId: null, position: null })
+      const old = before.floors.flatMap(f => f.rooms).find(r => r.id === d.roomId)
+      const floor = floors.find(f => f.rooms.some(r => r.id === d.roomId)) ?? floors.find(f => f.id === d.floorId)
+      const room = floor?.rooms.find(r => r.id === d.roomId)
+      if (floor && room) {
+        d.floorId = floor.id
+        if (d.position && old) {
+          const a = frame(old), b = frame(room)
+          const moved: Point = [
+            round(b.x0 + ((d.position[0] - a.x0) * (b.x1 - b.x0)) / (a.x1 - a.x0)),
+            round(b.y0 + ((d.position[1] - a.y0) * (b.y1 - b.y0)) / (a.y1 - a.y0)),
+          ]
+          d.position = contains(room.points, moved) ? moved : centre(room.points)
+        } else d.position = centre(room.points)
+      } else {
+        // Its room is gone. Use the room that is now in the same place, if there is one.
+        const under = d.position && floor ? roomAt(floor, d.position) : undefined
+        if (under) d.roomId = under.id
+        else Object.assign(d, { floorId: null, roomId: null, position: null })
+      }
       this.save(d)
     }
   }

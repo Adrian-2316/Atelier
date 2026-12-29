@@ -69,12 +69,13 @@ export function createApp(o: Options) {
     }
   }
   function home(): HomeSnapshot {
-    return { name: settings.get('home_name') ?? 'My home', plan, devices: devices.list(), approvals: assistant.approvals(), status: status() }
+    return { name: settings.get('home_name') ?? 'My home', plan, devices: devices.list(), approvals: assistant.approvals(), chatBusy: assistant.busy, status: status() }
   }
   function savePlan(next: Plan) {
+    const before = plan
     plan = next
     settings.set('plan', JSON.stringify(plan))
-    devices.replace()
+    devices.replace(before)
     refresh()
   }
 

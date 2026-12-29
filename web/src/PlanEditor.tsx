@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as PointerDown } from 'react'
-import { area, bounds, centre, parsePlan, round, wallsOf } from '../../shared/plan.ts'
+import { area, bounds, carryOpenings, centre, parsePlan, round, wallsOf } from '../../shared/plan.ts'
 import { ROOM_TYPES } from '../../shared/types.ts'
 import type { Floor, HomeSnapshot, Plan, Point, Room, RoomType } from '../../shared/types.ts'
 import { api } from './api.ts'
@@ -26,11 +26,11 @@ export function newRoom(rooms: Room[]): Room {
 type Selection = { type: 'room' | 'opening'; id: string } | null
 type Drag = { kind: 'corner'; from: Point; start: Floor } | { kind: 'room'; id: string; grab: Point; start: Floor } | null
 
-export function PlanEditor({ start, notice, onClose }: { start: Plan; notice?: string; onClose: () => void }) {
+export function PlanEditor({ start, floor: first, notice, onClose }: { start: Plan; floor?: string; notice?: string; onClose: () => void }) {
   const [plan, setPlan] = useState(start)
   const [undo, setUndo] = useState<Plan[]>([])
   const [message, setMessage] = useState(notice)
-  const [floorId, setFloorId] = useState(start.floors[0]!.id)
+  const [floorId, setFloorId] = useState(first ?? start.floors[0]!.id)
   const [selected, setSelected] = useState<Selection>(null)
   const [tool, setTool] = useState<'door' | 'window' | null>(null)
   const [reading, setReading] = useState<HomeSnapshot | null>(null)
@@ -58,10 +58,12 @@ export function PlanEditor({ start, notice, onClose }: { start: Plan; notice?: s
     return [p.x, p.y]
   }
 
-  /** Moves a corner, along with the corners of neighbours and the ends of openings that sit on the same walls. */
+  /** Moves a corner, along with the same corner of the rooms next to it. */
   const moveCorner = (f: Floor, from: Point, to: Point): Floor => ({
     ...f, rooms: f.rooms.map(r => ({ ...r, points: r.points.map(p => (same(p, from) ? to : p)) })),
   })
+  const drop = useRef<Floor | null>(null) // where a drag has got to, without waiting for React
+  const drawDrag = (from: Floor, next: Floor) => { drop.current = carryOpenings(from, next); setPlan(put(drop.current)) }
   const begin = (e: PointerDown, d: NonNullable<Drag>) => { e.stopPropagation(); drag.current = d; svg.current!.setPointerCapture(e.pointerId) }
   const move = (e: PointerDown) => {
     const d = drag.current
@@ -71,18 +73,20 @@ export function PlanEditor({ start, notice, onClose }: { start: Plan; notice?: s
       // Line up with other corners when close to them.
       const others = d.start.rooms.flatMap(r => r.points).filter(p => !same(p, d.from))
       const pull = (v: number, i: 0 | 1) => { const near = others.map(p => p[i]).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0]; return near !== undefined && Math.abs(near - v) < scale * 0.012 ? near : snap(v) }
-      setPlan(put(moveCorner(d.start, d.from, [pull(x, 0), pull(y, 1)])))
+      drawDrag(d.start, moveCorner(d.start, d.from, [pull(x, 0), pull(y, 1)]))
     } else {
       const dx = snap(x - d.grab[0]), dy = snap(y - d.grab[1])
-      setPlan(put({ ...d.start, rooms: d.start.rooms.map(r => (r.id === d.id ? { ...r, points: r.points.map(([a, b]): Point => [round(a + dx), round(b + dy)]) } : r)) }))
+      drawDrag(d.start, { ...d.start, rooms: d.start.rooms.map(r => (r.id === d.id ? { ...r, points: r.points.map(([a, b]): Point => [round(a + dx), round(b + dy)]) } : r)) })
     }
   }
   const end = () => {
     const d = drag.current
     drag.current = null
-    if (!d) return
-    if (JSON.stringify(d.start) !== JSON.stringify(floor)) setUndo(u => [...u.slice(-49), put(d.start)])
-    setBox(bounds(floor))
+    const after = drop.current
+    drop.current = null
+    if (!d || !after) return
+    if (JSON.stringify(d.start) !== JSON.stringify(after)) setUndo(u => [...u.slice(-49), put(d.start)])
+    setBox(bounds(after))
   }
 
   const addOpening = (e: PointerDown) => {
