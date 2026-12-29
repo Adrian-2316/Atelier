@@ -4,8 +4,8 @@ import type { Command, Device, HomeSnapshot } from '../../shared/types.ts'
 import { api } from './api.ts'
 import { Icon, Problem, Switch, useAction } from './ui.tsx'
 
-export function DeviceCard({ device, open, onToggle, home, onPlace }: {
-  device: Device; open: boolean; onToggle: () => void; home: HomeSnapshot; onPlace?: () => void
+export function DeviceCard({ device, open, onToggle, home, onPlace, onShow }: {
+  device: Device; open: boolean; onToggle: () => void; home: HomeSnapshot; onPlace?: () => void; onShow?: () => void
 }) {
   const { busy, error, run } = useAction()
   const can = abilities(device)
@@ -26,15 +26,20 @@ export function DeviceCard({ device, open, onToggle, home, onPlace }: {
       {can.position && state.positionable !== false && <Slider label={`${device.name} position`} value={state.position ?? 0} min={0} disabled={!state.online} onCommit={value => send({ type: 'position', value })} />}
       {can.temperature && (state.on !== false || open) && <Temperature device={device} onCommit={value => send({ type: 'temperature', value })} />}
       <Problem>{error}</Problem>
-      {open && <Details device={device} home={home} onPlace={onPlace} />}
+      {open && <Details device={device} home={home} onPlace={onPlace} onShow={onShow} />}
     </li>
   )
 }
 
-function Slider({ label, value, min, disabled, onCommit }: { label: string; value: number; min: number; disabled: boolean; onCommit: (v: number) => void }) {
+function Slider({ label, value, min, disabled, onCommit }: { label: string; value: number; min: number; disabled: boolean; onCommit: (v: number) => Promise<void> }) {
   const [draft, setDraft] = useState<number | null>(null)
-  useEffect(() => setDraft(null), [value])
-  const commit = () => { if (draft !== null && draft !== value) onCommit(draft) }
+  const sent = useRef<number | null>(null)
+  const commit = () => {
+    if (draft === null || draft === sent.current) return
+    sent.current = draft
+    // Then show what the device reports, whether or not it did as it was told.
+    void onCommit(draft).then(() => { sent.current = null; setDraft(d => (d === draft ? null : d)) })
+  }
   return (
     <div className="slider">
       <input type="range" aria-label={label} min={min} max={100} value={draft ?? value} disabled={disabled}
@@ -44,18 +49,22 @@ function Slider({ label, value, min, disabled, onCommit }: { label: string; valu
   )
 }
 
-function Temperature({ device, onCommit }: { device: Device; onCommit: (v: number) => void }) {
+function Temperature({ device, onCommit }: { device: Device; onCommit: (v: number) => Promise<void> }) {
   const { target = 20, min = 5, max = 30, unit = '°C', online } = device.state
   const [draft, setDraft] = useState<number | null>(null)
-  const timer = useRef(0)
-  useEffect(() => setDraft(null), [target])
-  useEffect(() => () => clearTimeout(timer.current), [])
+  const pending = useRef<{ timer: number; send: () => void } | null>(null)
+  useEffect(() => () => pending.current?.send(), []) // leaving the page doesn't cancel a change
   const step = device.kind === 'boiler' || unit === '°F' ? 1 : 0.5
   const change = (by: number) => {
     const next = Math.min(max, Math.max(min, (draft ?? target) + by))
     setDraft(next)
-    clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => (next === target ? setDraft(null) : onCommit(next)), 700)
+    if (pending.current) clearTimeout(pending.current.timer)
+    const send = () => {
+      clearTimeout(pending.current?.timer)
+      pending.current = null
+      void onCommit(next).then(() => setDraft(d => (d === next ? null : d)))
+    }
+    pending.current = { timer: window.setTimeout(send, 700), send }
   }
   const shown = draft ?? target
   return (
@@ -67,7 +76,7 @@ function Temperature({ device, onCommit }: { device: Device; onCommit: (v: numbe
   )
 }
 
-function Details({ device, home, onPlace }: { device: Device; home: HomeSnapshot; onPlace?: () => void }) {
+function Details({ device, home, onPlace, onShow }: { device: Device; home: HomeSnapshot; onPlace?: () => void; onShow?: () => void }) {
   const { busy, error, run } = useAction()
   const [name, setName] = useState(device.name)
   const [sure, setSure] = useState(false)
@@ -94,6 +103,7 @@ function Details({ device, home, onPlace }: { device: Device; home: HomeSnapshot
       </div>
       <div className="actions">
         {onPlace && <button type="button" onClick={onPlace}>Move on the map</button>}
+        {onShow && <button type="button" onClick={onShow}>Show on the map</button>}
         {sure
           ? <button type="button" className="danger" disabled={busy} onClick={() => void run(() => api.removeDevice(device.id))}>Yes, remove it from Lar</button>
           : <button type="button" className="quiet" onClick={() => setSure(true)}>Remove</button>}

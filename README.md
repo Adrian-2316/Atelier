@@ -39,11 +39,11 @@ Then, in Settings:
 
 ## Safety
 
-- The assistant can't do everything on its own. Unlocking a door, opening a garage or gate, water above 60 °C, heating above 25 °C, and any device that you mark all wait for you to approve them. The server enforces this, not the prompt.
+- The assistant can't do everything on its own. Unlocking a door, opening anything that isn't clearly a blind or similar, heating water above 60 °C or a room above 25 °C, and changing any device that you mark all wait for you to approve them. It spots a garage relay that looks like a plain switch only by its name, so mark such devices yourself. The server enforces this, not the prompt.
 - Every command is checked against what the device accepts, whoever sends it.
 - The API key and the Home Assistant token are encrypted in the database and never sent to the browser. The encryption key is in the same data folder, so protect that folder and its backups.
 - Your floor plan, messages and device states go to Anthropic when you use the features that need Claude.
-- Lar uses plain HTTP, which is only reasonable on a network that you trust. **Don't open its port to the internet.** To reach it from outside, use a VPN such as Tailscale or WireGuard, or a reverse proxy with HTTPS and `BEHIND_PROXY=true`. Browsers also need HTTPS to install the app fully; without it, "Add to Home screen" makes a shortcut.
+- Lar uses plain HTTP, which is only reasonable on a network that you trust. **Don't open its port to the internet.** To reach it from outside, use a VPN such as Tailscale or WireGuard, or a reverse proxy with HTTPS and `BEHIND_PROXY=true` (with Docker, also `BIND=127.0.0.1`, so nobody can go around the proxy). Browsers also need HTTPS to install the app fully; without it, "Add to Home screen" makes a shortcut.
 
 ## How it's built
 

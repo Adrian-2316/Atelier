@@ -54,7 +54,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
   return (
-    <dialog ref={ref} className="modal" aria-label={title} onClose={onClose} onClick={e => { if (e.target === ref.current) ref.current.close() }}>
+    <dialog ref={ref} className="modal" aria-label={title} onClose={onClose} onClick={e => { if (e.target === ref.current) ref.current?.close() }}>
       <div className="modal-body">
         <header><h2>{title}</h2><button type="button" className="quiet" onClick={() => ref.current?.close()}>Close</button></header>
         {children}

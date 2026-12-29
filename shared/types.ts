@@ -53,6 +53,8 @@ export interface DeviceState {
   position?: number
   /** False for covers that can only open and close. */
   positionable?: boolean
+  /** What a cover or contact is, such as blind or garage. Missing if the device doesn't say. */
+  category?: string
   locked?: boolean
   /** Anything else the device tells us, such as pressure or battery. */
   info?: Record<string, string | number | boolean>
@@ -106,6 +108,8 @@ export interface HomeSnapshot {
   plan: Plan
   devices: Device[]
   approvals: Approval[]
+  /** The assistant is working on an answer. */
+  chatBusy: boolean
   status: Status
 }
 

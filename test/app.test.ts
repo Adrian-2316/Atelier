@@ -32,6 +32,44 @@ test('guessing passwords is slowed down', async () => {
   } finally { lar.close() }
 })
 
+test('sending many guesses at once, or faking addresses, does not get around that', async () => {
+  const lar = await start({ behindProxy: true })
+  try {
+    await lar.signIn()
+    lar.forget()
+    const tries = await Promise.all(Array.from({ length: 80 }, (_, i) => lar.call('POST', '/api/login', { name: 'Ada', password: 'wrong' }, { 'x-forwarded-for': `10.0.0.${i % 60}` })))
+    assert.equal(tries.filter(r => r.status === 401).length, 30)
+  } finally { lar.close() }
+})
+
+test('devices stay in their rooms when the plan is resized', async () => {
+  const lar = await start()
+  try {
+    await lar.signIn()
+    await lar.call('POST', '/api/home/sample', {})
+    const before = (await lar.call('GET', '/api/home')).body
+    const plan = structuredClone(before.plan)
+    for (const r of plan.floors[0].rooms) r.points = r.points.map(([x, y]: number[]) => [x! * 1.5, y! * 1.5])
+    await lar.call('PUT', '/api/plan', plan)
+    const after = (await lar.call('GET', '/api/home')).body
+    assert.deepEqual(after.devices.map((d: any) => d.roomId), before.devices.map((d: any) => d.roomId))
+    assert.ok(Math.abs(after.devices[0].position[0] - before.devices[0].position[0] * 1.5) < 0.02)
+  } finally { lar.close() }
+})
+
+test('a steady value is still recorded', async () => {
+  const lar = await start()
+  try {
+    await lar.signIn()
+    const { body: d } = await lar.call('POST', '/api/devices', { source: 'simulated', kind: 'sensor', name: 'Damp' })
+    const { devices } = lar.app
+    devices.db.prepare('update readings set at = at - 7200000').run()
+    devices.lastReading.get(d.id)!.at -= 7_200_000
+    devices.simulate()
+    assert.equal(devices.history(d.id, 1).length, 1)
+  } finally { lar.close() }
+})
+
 test('requests from other sites, and files outside the app, are refused', async () => {
   const lar = await start()
   try {

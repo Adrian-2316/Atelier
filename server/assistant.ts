@@ -119,6 +119,7 @@ export class Assistant {
     this.busy = true
     try {
       this.save({ role: 'user', content: [{ type: 'text', text }] })
+      this.changed()
       for (let i = 0; i < MAX_STEPS; i++) {
         const reply = await claude.send({
           model, max_tokens: 16_000, system: SYSTEM, tools: TOOLS, messages: this.recent(),
@@ -143,6 +144,7 @@ export class Assistant {
       progress({ role: 'assistant', text: text2 })
     } finally {
       this.busy = false
+      this.changed()
     }
   }
 

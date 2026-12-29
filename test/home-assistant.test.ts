@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { approvalReason } from '../shared/devices.ts'
+import type { Device } from '../shared/types.ts'
 import { cleanUrl, fromEntity, toService } from '../server/home-assistant.ts'
 import { fake, start } from './helpers.ts'
 
@@ -29,6 +31,25 @@ test('commands become services', () => {
   assert.equal(toService('cover.a', { type: 'position', value: 100 }, { ...s, positionable: false }).service, 'open_cover')
   assert.equal(toService('cover.a', { type: 'position', value: 30 }, { ...s, positionable: true }).service, 'set_cover_position')
   assert.equal(toService('lock.a', { type: 'lock', locked: false }, s).service, 'unlock')
+})
+
+test('the assistant asks before it opens a way in or heats too much, even if the device says little about itself', () => {
+  const device = (entity: Parameters<typeof fromEntity>[0]): Device => ({ ...fromEntity(entity)!, id: 'x', source: 'home-assistant', floorId: null, roomId: null, position: null, askFirst: false })
+  const many = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`extra_${i}`, i]))
+  const open = { type: 'position', value: 100 } as const, on = { type: 'power', on: true } as const
+  const cover = (attributes: Record<string, unknown>) => device({ entity_id: 'cover.c1', state: 'closed', attributes })
+  assert.ok(approvalReason(cover({ friendly_name: 'Main' }), open))
+  assert.ok(approvalReason(cover({ ...many, device_class: 'gate' }), open))
+  assert.ok(approvalReason(cover({ friendly_name: 'Garage door', device_class: 'shutter' }), open))
+  assert.equal(approvalReason(cover({ friendly_name: 'Bedroom', device_class: 'blind' }), open), null)
+  assert.equal(approvalReason(cover({ friendly_name: 'Main' }), { type: 'position', value: 0 }), null)
+  assert.ok(approvalReason(device({ entity_id: 'switch.garage_relay', state: 'off', attributes: { friendly_name: 'Relay 1' } }), on))
+  assert.equal(approvalReason(device({ entity_id: 'switch.kettle', state: 'off', attributes: {} }), on), null)
+  const boiler = (temperature: number, unit?: string) => ({ ...device({ entity_id: 'water_heater.b', state: 'off', attributes: { temperature } }), ...(unit && { state: { online: true, on: false, target: temperature, unit } }) })
+  assert.ok(approvalReason(boiler(70), on))
+  assert.equal(approvalReason(boiler(55), on), null)
+  assert.equal(approvalReason(boiler(130, '°F'), on), null)
+  assert.ok(approvalReason(boiler(150, '°F'), on))
 })
 
 test('only web addresses are accepted', () => {

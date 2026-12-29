@@ -189,3 +189,34 @@ export function wallsOf(floor: Floor): WallPiece[] {
 export function roomAt(floor: Floor | undefined, p: Point): Room | undefined {
   return floor?.rooms.find(r => contains(r.points, p))
 }
+
+/** When walls move, takes the doors and windows on them along. One that is also on a wall that stayed put stays with it. */
+export function carryOpenings(before: Floor, after: Floor): Floor {
+  const edges = (f: Floor) => f.rooms.flatMap(r => r.points.map((a, i) => ({ key: `${r.id}/${i}`, a, b: r.points[(i + 1) % r.points.length]! })))
+  const now = new Map(edges(after).map(e => [e.key, e]))
+  const old = edges(before)
+  return {
+    ...after,
+    openings: before.openings.map(o => {
+      const mid: Point = [(o.a[0] + o.b[0]) / 2, (o.a[1] + o.b[1]) / 2], width = Math.hypot(o.b[0] - o.a[0], o.b[1] - o.a[1])
+      const on = old.flatMap(e => {
+        const l = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]), to = now.get(e.key)
+        if (l < 0.02 || !to) return []
+        const d: Point = [(e.b[0] - e.a[0]) / l, (e.b[1] - e.a[1]) / l]
+        const t = (mid[0] - e.a[0]) * d[0] + (mid[1] - e.a[1]) * d[1]
+        const off = Math.abs((mid[1] - e.a[1]) * d[0] - (mid[0] - e.a[0]) * d[1])
+        const turned = Math.abs(d[0] * (o.b[1] - o.a[1]) - d[1] * (o.b[0] - o.a[0])) / (width || 1)
+        return t > 0 && t < l && off < 0.4 && turned < 0.2 ? [{ e, to, k: t / l, forward: d[0] * (o.b[0] - o.a[0]) + d[1] * (o.b[1] - o.a[1]) >= 0 }] : []
+      })
+      const still = on.some(({ e, to }) => e.a[0] === to.a[0] && e.a[1] === to.a[1] && e.b[0] === to.b[0] && e.b[1] === to.b[1])
+      if (!on.length || still) return o
+      const { to, k, forward } = on[0]!
+      const l = Math.hypot(to.b[0] - to.a[0], to.b[1] - to.a[1])
+      if (l < 0.3) return o
+      const d: Point = [(to.b[0] - to.a[0]) / l, (to.b[1] - to.a[1]) / l], half = Math.min(width, l - 0.1) / 2
+      const c = Math.min(l - half, Math.max(half, k * l))
+      const at = (t: number): Point => [round(to.a[0] + d[0] * t), round(to.a[1] + d[1] * t)]
+      return forward ? { ...o, a: at(c - half), b: at(c + half) } : { ...o, a: at(c + half), b: at(c - half) }
+    }),
+  }
+}

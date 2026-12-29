@@ -57,6 +57,7 @@ export function fromEntity(e: Entity, temperatureUnit = '°C'): Discovered | nul
     }
     case 'contact': state.open = e.state === 'on'; break
     case 'cover':
+      if (typeof a.device_class === 'string') state.category = a.device_class.slice(0, 40)
       state.position = num(a.current_position) ?? (e.state === 'closed' ? 0 : 100)
       state.positionable = ((num(a.supported_features) ?? 0) & 4) !== 0
       break

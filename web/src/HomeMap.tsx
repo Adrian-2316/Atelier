@@ -68,6 +68,7 @@ export function HomeMap({ floor, devices, selectedRoom, selectedDevice, placing,
   const view = useRef<View | null>(null)
   const pins = useRef(new Map<string, Pin>())
   const [failed, setFailed] = useState<string | null>(null)
+  const [turn, setTurn] = useState(0)
   const night = useNight()
   const theme = night ? NIGHT : DAY
   const here = useMemo(() => devices.filter(d => d.floorId === floor.id && d.position), [devices, floor.id])
@@ -79,15 +80,25 @@ export function HomeMap({ floor, devices, selectedRoom, selectedDevice, placing,
   useEffect(() => {
     try { view.current = new View(canvas.current!, theme.light) } catch (e) { setFailed((e as Error).message); return }
     view.current.onFrame = project => arrange(pins.current.values(), project)
-    return () => { view.current?.destroy(); view.current = null }
+    // Phones take the 3D context away from pages in the background. Start again with a new canvas once the page is visible.
+    const el = canvas.current!
+    const again = () => { if (!document.hidden) setTurn(t => t + 1) }
+    const lost = () => { if (document.hidden) document.addEventListener('visibilitychange', again); else again() }
+    el.addEventListener('webglcontextlost', lost)
+    return () => {
+      el.removeEventListener('webglcontextlost', lost)
+      document.removeEventListener('visibilitychange', again)
+      view.current?.destroy()
+      view.current = null
+    }
     // The view lives as long as the canvas. Everything else is passed to it below.
-  }, [])
-  useEffect(() => view.current?.frame(floor), [floor])
-  useEffect(() => view.current?.setLight(theme.light), [theme])
+  }, [turn])
+  useEffect(() => view.current?.frame(floor), [floor, turn])
+  useEffect(() => view.current?.setLight(theme.light), [theme, turn])
   useEffect(() => {
     const glow = new Map(floor.rooms.map((r, i) => [r.id, Number(lit.split(',')[i])]))
     view.current?.setMesh(buildHouse(floor, glow, selectedRoom, theme.look))
-  }, [floor, lit, selectedRoom, theme])
+  }, [floor, lit, selectedRoom, theme, turn])
   useEffect(() => view.current?.draw())
 
   const pin = (key: string, spots: Vec3[]) => (el: HTMLElement | null) => {
@@ -129,7 +140,7 @@ export function HomeMap({ floor, devices, selectedRoom, selectedDevice, placing,
     const wheel = (e: WheelEvent) => { e.preventDefault(); view.current?.scale(Math.exp(-e.deltaY * 0.0012)) }
     el.addEventListener('wheel', wheel, { passive: false })
     return () => el.removeEventListener('wheel', wheel)
-  }, [])
+  }, [turn])
 
   const keys: Record<string, () => void> = {
     ArrowLeft: () => view.current?.turn(-0.12, 0), ArrowRight: () => view.current?.turn(0.12, 0),
@@ -139,7 +150,7 @@ export function HomeMap({ floor, devices, selectedRoom, selectedDevice, placing,
 
   return (
     <div className="map" data-placing={placing !== null}>
-      <canvas ref={canvas} tabIndex={0} role="img" aria-label={`3D map of ${floor.name}. Turn it with the arrow keys. Every room and device is also in the list.`}
+      <canvas key={turn} ref={canvas} tabIndex={0} role="img" aria-label={`3D map of ${floor.name}. Turn it with the arrow keys. Every room and device is also in the list.`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={e => e.preventDefault()}
         onKeyDown={e => { const f = keys[e.key]; if (f) { e.preventDefault(); f() } }} />
       {failed && <p className="map-failed">The 3D map can't be shown here. {failed} You can still use the list of rooms and devices.</p>}

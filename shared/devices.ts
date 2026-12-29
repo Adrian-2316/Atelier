@@ -41,16 +41,24 @@ export function checkCommand(device: Pick<Device, 'kind' | 'state' | 'name'>, in
 
 const celsius = (value: number, unit?: string) => (unit === '°F' ? ((value - 32) * 5) / 9 : value)
 
-/** Why the assistant must ask a person first, or null when it can go ahead. */
+/** Covers that let in light, not people. */
+const HARMLESS_COVERS = new Set(['blind', 'shade', 'curtain', 'shutter', 'awning'])
+/** A garage relay often looks like a plain switch, so its name is the only hint. English and Spanish. */
+const WAY_IN = /garage|gate|door|lock|garaje|port[oó]n|puerta|portal|cancela|cochera|cerradura/i
+
+/** Why the assistant must ask a person first, or null when it can go ahead. When a device doesn't say what it is, it asks. */
 export function approvalReason(device: Device, command: Command): string | null {
+  const { kind, state } = device
+  const wayIn = WAY_IN.test(`${device.name} ${device.externalId ?? ''}`)
   if (device.askFirst) return 'You asked to confirm changes to this device.'
   if (command.type === 'lock' && !command.locked) return 'This unlocks a door.'
-  if (device.kind === 'cover' && command.type === 'position' && command.value > 0 && device.state.info?.['Type'] !== undefined
-    && /garage|gate|door/i.test(String(device.state.info['Type']))) return 'This opens a way into your home.'
-  if (command.type === 'temperature') {
-    const t = celsius(command.value, device.state.unit)
-    if (device.kind === 'boiler' && t > 60) return 'Water this hot can scald.'
-    if (device.kind === 'thermostat' && t > 25) return 'That is unusually warm.'
+  if (command.type === 'position' && command.value > 0 && (wayIn || !HARMLESS_COVERS.has(state.category ?? ''))) return 'This may open a way into your home.'
+  if (command.type === 'power' && kind === 'switch' && wayIn) return 'This may open a way into your home.'
+  const heatTo = command.type === 'temperature' ? command.value : command.type === 'power' && command.on ? state.target : undefined
+  if (heatTo !== undefined) {
+    const t = celsius(heatTo, state.unit)
+    if (kind === 'boiler' && t > 60) return 'Water this hot can scald.'
+    if (kind === 'thermostat' && t > 25) return 'That is unusually warm.'
   }
   return null
 }

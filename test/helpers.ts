@@ -20,7 +20,7 @@ export async function fake(handler: (path: string, body: any, headers: Record<st
   return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, calls, close: () => { server.closeAllConnections(); server.close() } }
 }
 
-export async function start(options: { anthropicUrl?: string } = {}) {
+export async function start(options: { anthropicUrl?: string; behindProxy?: boolean } = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), 'lar-'))
   const app = createApp({ dataDir, webDir: dataDir, setupCode: '12345678', ...options })
   await new Promise<void>(r => app.server.listen(0, '127.0.0.1', r))

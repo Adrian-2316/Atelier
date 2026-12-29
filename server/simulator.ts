@@ -10,7 +10,7 @@ export function freshState(kind: DeviceKind): DeviceState {
     case 'boiler': return { online, on: true, current: 54, target: 55, min: 35, max: 70, unit: '°C', info: { 'Water pressure': '1.6 bar', Burner: 'Off' } }
     case 'sensor': return { online, value: 48, unit: '%', info: { Type: 'humidity', Battery: '87%' } }
     case 'contact': return { online, open: false, info: { Battery: '92%' } }
-    case 'cover': return { online, position: 100, positionable: true }
+    case 'cover': return { online, position: 100, positionable: true, category: 'blind' }
     case 'lock': return { online, locked: true, info: { Battery: '74%' } }
     case 'fan': return { online, on: false }
     case 'media': return { online, on: false }

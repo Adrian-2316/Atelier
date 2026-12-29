@@ -1,7 +1,7 @@
 services:
   lar:
     build: .
-    ports: ["4600:4600"]
+    ports: ["${BIND:-0.0.0.0}:4600:4600"] # behind a proxy on this machine, set BIND=127.0.0.1
     volumes: ["lar-data:/data"]
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
