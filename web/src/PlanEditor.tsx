@@ -112,10 +112,10 @@ export function PlanEditor({ start, floor: first, notice, onClose }: { start: Pl
   const width = round(box.x1 - box.x0, 0.05)
   const editRoom = (patch: Partial<Room>) => change({ ...floor, rooms: floor.rooms.map(r => (r.id === room!.id ? { ...r, ...patch } : r)) })
   const resize = (to: number) => {
-    const k = to / (box.x1 - box.x0)
+    const factor = to / (box.x1 - box.x0)
     if (!(to >= 1 && to <= 200)) return
-    const f = ([x, y]: Point): Point => [round((x - box.x0) * k), round((y - box.y0) * k)]
-    change({ ...floor, rooms: floor.rooms.map(r => ({ ...r, points: r.points.map(f) })), openings: floor.openings.map(o => ({ ...o, a: f(o.a), b: f(o.b) })) })
+    const scalePoint = ([x, y]: Point): Point => [round((x - box.x0) * factor), round((y - box.y0) * factor)]
+    change({ ...floor, rooms: floor.rooms.map(r => ({ ...r, points: r.points.map(scalePoint) })), openings: floor.openings.map(o => ({ ...o, a: scalePoint(o.a), b: scalePoint(o.b) })) })
   }
   const save = () => run(async () => { await api.savePlan(parsePlan({ floors: plan.floors.filter(f => f.rooms.length) })); onClose() })
 
@@ -210,10 +210,10 @@ export function PlanEditor({ start, floor: first, notice, onClose }: { start: Pl
 
 /** Puts a new corner in the middle of the longest side. */
 function longestSplit(points: Point[]): Point[] {
-  let at = 0, longest = 0
-  points.forEach((a, i) => { const b = points[(i + 1) % points.length]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > longest) { longest = l; at = i } })
-  const a = points[at]!, b = points[(at + 1) % points.length]!
-  return [...points.slice(0, at + 1), [round((a[0] + b[0]) / 2), round((a[1] + b[1]) / 2)], ...points.slice(at + 1)]
+  let side = 0, longest = 0
+  points.forEach((a, i) => { const b = points[(i + 1) % points.length]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > longest) { longest = l; side = i } })
+  const a = points[side]!, b = points[(side + 1) % points.length]!
+  return [...points.slice(0, side + 1), [round((a[0] + b[0]) / 2), round((a[1] + b[1]) / 2)], ...points.slice(side + 1)]
 }
 
 /** A length field that applies on blur or Enter, and accepts a comma as the decimal mark. */

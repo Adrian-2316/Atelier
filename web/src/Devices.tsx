@@ -17,13 +17,13 @@ export function DevicesPage({ home, onShow, onSettings }: { home: HomeSnapshot; 
     ...home.plan.floors.flatMap(f => f.rooms.map(r => ({ id: r.id, name: r.name, devices: home.devices.filter(d => d.roomId === r.id) }))),
     { id: 'none', name: 'Not on the map', devices: home.devices.filter(d => !d.roomId) },
   ].filter(g => g.devices.length)
-  const ha = home.status.homeAssistant
+  const homeAssistant = home.status.homeAssistant
   const card = (d: Device) => <DeviceCard key={d.id} device={d} home={home} open={open === d.id} onToggle={() => setOpen(open === d.id ? null : d.id)} onShow={d.roomId ? () => onShow(d.id) : undefined} />
   return (
     <main className="page">
       <header className="page-top"><h1>Devices</h1><button type="button" className="primary" onClick={() => setAdding(true)}>Add a device</button></header>
-      {ha.configured && !ha.connected && ha.error && <p className="problem">{ha.error}</p>}
-      {!ha.configured && <p className="hint">To control your real devices, <button type="button" className="link" onClick={onSettings}>connect Home Assistant</button>. Until then, you can try simulated ones.</p>}
+      {homeAssistant.configured && !homeAssistant.connected && homeAssistant.error && <p className="problem">{homeAssistant.error}</p>}
+      {!homeAssistant.configured && <p className="hint">To control your real devices, <button type="button" className="link" onClick={onSettings}>connect Home Assistant</button>. Until then, you can try simulated ones.</p>}
       <div className="groups">{groups.map(g => <section key={g.id}><h2>{g.name}</h2><ul className="devices">{g.devices.map(card)}</ul></section>)}</div>
       {!groups.length && <p className="empty">No devices yet.</p>}
       {adding && <AddDevice home={home} floorId={null} roomId={null} onClose={() => setAdding(false)} />}

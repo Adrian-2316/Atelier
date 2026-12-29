@@ -24,11 +24,11 @@ export async function preparePlan(file: File): Promise<{ data: string; url: stri
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  const c = canvas.getContext('2d')!
-  c.fillStyle = '#fff'
-  c.fillRect(0, 0, width, height)
-  c.imageSmoothingQuality = 'high'
-  c.drawImage(picture, 0, 0, width, height)
+  const context = canvas.getContext('2d')!
+  context.fillStyle = '#fff'
+  context.fillRect(0, 0, width, height)
+  context.imageSmoothingQuality = 'high'
+  context.drawImage(picture, 0, 0, width, height)
   picture.close()
   const url = canvas.toDataURL('image/jpeg', 0.9)
   return { data: url.slice(url.indexOf(',') + 1), url }

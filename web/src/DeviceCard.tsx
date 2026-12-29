@@ -121,14 +121,14 @@ function History({ device }: { device: Device }) {
   if (!rows) return null
   if (rows.length < 3) return <p className="hint">Its last 24 hours will show here once there are a few readings.</p>
   const values = rows.map(r => r.value), low = Math.min(...values), high = Math.max(...values)
-  const t0 = rows[0]!.at, span = rows.at(-1)!.at - t0 || 1, range = high - low || 1
-  const line = rows.map(r => `${(((r.at - t0) / span) * 100).toFixed(2)},${(28 - ((r.value - low) / range) * 26).toFixed(2)}`).join(' ')
+  const start = rows[0]!.at, span = rows.at(-1)!.at - start || 1, range = high - low || 1
+  const line = rows.map(r => `${(((r.at - start) / span) * 100).toFixed(2)},${(28 - ((r.value - low) / range) * 26).toFixed(2)}`).join(' ')
   const unit = device.state.unit ?? ''
-  const n = (v: number) => (Number.isInteger(v) ? v : v.toFixed(1))
+  const format = (v: number) => (Number.isInteger(v) ? v : v.toFixed(1))
   return (
     <figure>
       <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points={line} /></svg>
-      <figcaption>Last 24 hours: between {n(low)}{unit} and {n(high)}{unit}</figcaption>
+      <figcaption>Last 24 hours: between {format(low)}{unit} and {format(high)}{unit}</figcaption>
     </figure>
   )
 }
