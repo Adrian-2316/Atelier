@@ -10,7 +10,7 @@ export function PlanReader({ home, floorName, onDraft, onSettings }: {
   const [image, setImage] = useState<{ data: string; url: string } | null>(null)
   const [notes, setNotes] = useState('')
   const { busy, error, run } = useAction()
-  if (!home.status.ai) return <p className="callout">To read a plan, Lar needs your Anthropic API key. {onSettings && <button type="button" className="link" onClick={onSettings}>Add it in Settings</button>}</p>
+  if (!home.status.ai) return <p className="callout">To read a plan, Atelier Home needs your Anthropic API key. {onSettings && <button type="button" className="link" onClick={onSettings}>Add it in Settings</button>}</p>
   const take = (file: File | undefined) => { if (file) void run(async () => setImage(await preparePlan(file))) }
   return (
     <form className="reader" onSubmit={e => { e.preventDefault(); void run(async () => onDraft(await api.readPlan({ image: image?.data, notes, floorName }))) }}>

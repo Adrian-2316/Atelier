@@ -6,7 +6,7 @@ export type Db = DatabaseSync
 
 export function openDb(dataDir: string): Db {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 })
-  const db = new DatabaseSync(join(dataDir, 'lar.db'))
+  const db = new DatabaseSync(join(dataDir, 'home.db'))
   db.exec(`
     pragma journal_mode = wal;
     pragma foreign_keys = on;

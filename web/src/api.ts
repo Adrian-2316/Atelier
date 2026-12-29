@@ -10,7 +10,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   try {
     res = await fetch(`/api${path}`, { method, headers: body === undefined ? {} : { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
   } catch {
-    throw new ApiError(0, "Can't reach your Lar server. Check that you're on the same network.")
+    throw new ApiError(0, "Can't reach your Atelier Home server. Check that you're on the same network.")
   }
   const data = await res.json().catch(() => ({ error: `The server answered with error ${res.status}.` }))
   if (!res.ok) throw new ApiError(res.status, data.error)

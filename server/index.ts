@@ -12,7 +12,7 @@ const app = createApp({
 })
 
 app.server.listen(port, host, () => {
-  console.log(`Lar is running at http://localhost:${port}`)
+  console.log(`Atelier Home is running at http://localhost:${port}`)
   if (host === '0.0.0.0')
     for (const list of Object.values(networkInterfaces()))
       for (const a of list ?? []) if (a.family === 'IPv4' && !a.internal) console.log(`On your phone, on the same Wi-Fi: http://${a.address}:${port}`)

@@ -1,11 +1,11 @@
 services:
-  lar:
+  atelier-home:
     build: .
     ports: ["${BIND:-0.0.0.0}:4600:4600"] # behind a proxy on this machine, set BIND=127.0.0.1
-    volumes: ["lar-data:/data"]
+    volumes: ["atelier-home-data:/data"]
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       BEHIND_PROXY: ${BEHIND_PROXY:-false}
     restart: unless-stopped
 volumes:
-  lar-data:
+  atelier-home-data:
