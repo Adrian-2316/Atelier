@@ -1,5 +1,0 @@
-target
-.env
-.git
-web/node_modules
-src/main/resources/static
