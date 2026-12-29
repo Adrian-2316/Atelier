@@ -84,3 +84,10 @@ export function summary(kind: Device['kind'], s: DeviceState): string {
     default: return s.on ? 'On' : 'Off'
   }
 }
+
+/** Worth a glance: a light or appliance that is on, or something open or unlocked. Heating is normally on, so it doesn't count. */
+export function isActive({ kind, state }: Pick<Device, 'kind' | 'state'>): boolean {
+  if (!state.online) return false
+  if (state.open === true || state.locked === false) return true
+  return state.on === true && kind !== 'thermostat' && kind !== 'boiler'
+}

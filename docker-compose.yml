@@ -1,0 +1,11 @@
+services:
+  lar:
+    build: .
+    ports: ["4600:4600"]
+    volumes: ["lar-data:/data"]
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      BEHIND_PROXY: ${BEHIND_PROXY:-false}
+    restart: unless-stopped
+volumes:
+  lar-data:

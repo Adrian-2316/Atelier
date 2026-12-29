@@ -44,7 +44,7 @@ export function securityHeaders(res: ServerResponse) {
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png', '.ttf': 'font/ttf', '.webmanifest': 'application/manifest+json',
 }
 
 export async function serveStatic(root: string, path: string, res: ServerResponse) {
@@ -53,7 +53,7 @@ export async function serveStatic(root: string, path: string, res: ServerRespons
   if (!extname(file)) file = join(root, 'index.html')
   try {
     const body = await readFile(file)
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': file.endsWith('.woff2') ? 'public, max-age=31536000' : 'no-cache' })
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': file.endsWith('.ttf') ? 'public, max-age=31536000' : 'no-cache' })
     res.end(body)
   } catch {
     if (path === '/') throw new HttpError(503, 'The app is not built yet. Run "npm run build".')
