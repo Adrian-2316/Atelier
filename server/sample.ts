@@ -12,6 +12,7 @@ export const SAMPLE_PLAN: Plan = {
       { id: 'bedroom', name: 'Bedroom', type: 'bedroom', points: [[0, 4.6], [4.2, 4.6], [4.2, 8.4], [0, 8.4]] },
       { id: 'bathroom', name: 'Bathroom', type: 'bathroom', points: [[4.2, 4.6], [6.8, 4.6], [6.8, 8.4], [4.2, 8.4]] },
       { id: 'office', name: 'Office', type: 'office', points: [[6.8, 4.6], [10.9, 4.6], [10.9, 8.4], [6.8, 8.4]] },
+      { id: 'terrace', name: 'Terrace', type: 'terrace', points: [[0, 8.4], [4.2, 8.4], [4.2, 10.4], [0, 10.4]] },
     ],
     openings: [
       { id: 'd1', kind: 'door', a: [10.9, 3.55], b: [10.9, 4.45] },
@@ -21,6 +22,7 @@ export const SAMPLE_PLAN: Plan = {
       { id: 'd5', kind: 'door', a: [2.9, 4.6], b: [3.7, 4.6] },
       { id: 'd6', kind: 'door', a: [5.7, 4.6], b: [6.5, 4.6] },
       { id: 'd7', kind: 'door', a: [8, 4.6], b: [8.8, 4.6] },
+      { id: 'd8', kind: 'door', a: [1.6, 8.4], b: [2.8, 8.4] },
       { id: 'w1', kind: 'window', a: [1.2, 0], b: [4.2, 0] },
       { id: 'w2', kind: 'window', a: [6.3, 0], b: [7.9, 0] },
       { id: 'w3', kind: 'window', a: [0, 5.6], b: [0, 7.4] },
@@ -40,6 +42,7 @@ export const SAMPLE_DEVICES: { name: string; kind: DeviceKind; roomId: string; p
   { name: 'Boiler', kind: 'boiler', roomId: 'utility', position: [9.85, 1.2] },
   { name: 'Front door', kind: 'lock', roomId: 'hall', position: [10.4, 4] },
   { name: 'Bedroom light', kind: 'light', roomId: 'bedroom', position: [2, 6.3] },
+  { name: 'Terrace light', kind: 'light', roomId: 'terrace', position: [2.1, 9.4] },
   { name: 'Humidity', kind: 'sensor', roomId: 'bathroom', position: [5.5, 6.9] },
   { name: 'Office light', kind: 'light', roomId: 'office', position: [8.8, 6.3] },
 ]
