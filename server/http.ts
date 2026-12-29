@@ -31,8 +31,8 @@ export function sendJson(res: ServerResponse, status: number, body: unknown) {
 
 export function cookie(req: IncomingMessage, name: string): string | undefined {
   for (const part of (req.headers.cookie ?? '').split(';')) {
-    const [k, ...v] = part.trim().split('=')
-    if (k === name) return v.join('=')
+    const [key, ...rest] = part.trim().split('=')
+    if (key === name) return rest.join('=')
   }
 }
 
@@ -43,7 +43,7 @@ export function securityHeaders(res: ServerResponse) {
   res.setHeader('referrer-policy', 'no-referrer')
 }
 
-const TYPES: Record<string, string> = {
+const CONTENT_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.ttf': 'font/ttf', '.webmanifest': 'application/manifest+json',
 }
@@ -55,7 +55,7 @@ export async function serveStatic(root: string, path: string, res: ServerRespons
   if (!extname(file)) file = join(root, 'index.html')
   try {
     const body = await readFile(file)
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': file.endsWith('.ttf') ? 'public, max-age=31536000' : 'no-cache' })
+    res.writeHead(200, { 'content-type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': file.endsWith('.ttf') ? 'public, max-age=31536000' : 'no-cache' })
     res.end(body)
   } catch {
     if (path === '/') throw new HttpError(503, 'The app is not built yet. Run "npm run build".')

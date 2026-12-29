@@ -5,7 +5,7 @@ import type { ServerEvent } from '../shared/types.ts'
 export class Events {
   clients = new Set<ServerResponse>()
   /** A comment line every 25 seconds keeps idle connections open. */
-  timer = setInterval(() => { for (const c of this.clients) c.write(': still here\n\n') }, 25_000).unref()
+  timer = setInterval(() => { for (const client of this.clients) client.write(': still here\n\n') }, 25_000).unref()
 
   add(res: ServerResponse) {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' })
@@ -15,10 +15,10 @@ export class Events {
   }
   send(event: ServerEvent) {
     const line = `data: ${JSON.stringify(event)}\n\n`
-    for (const c of this.clients) c.write(line)
+    for (const client of this.clients) client.write(line)
   }
   close() {
     clearInterval(this.timer)
-    for (const c of this.clients) c.end()
+    for (const client of this.clients) client.end()
   }
 }

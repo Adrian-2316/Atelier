@@ -41,7 +41,8 @@ export class Settings {
   db: Db
   constructor(db: Db) { this.db = db }
   get(key: string): string | null {
-    return (this.db.prepare('select value from settings where key = ?').get(key) as { value: string } | undefined)?.value ?? null
+    const row = this.db.prepare('select value from settings where key = ?').get(key) as { value: string } | undefined
+    return row?.value ?? null
   }
   set(key: string, value: string | null) {
     if (value === null) this.db.prepare('delete from settings where key = ?').run(key)
