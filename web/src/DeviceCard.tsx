@@ -31,6 +31,7 @@ export function DeviceCard({ device, open, onToggle, home, onPlace, onShow }: {
   )
 }
 
+/** A percentage slider that sends its value when the user lets go, not while dragging. */
 function Slider({ label, value, min, disabled, onCommit }: { label: string; value: number; min: number; disabled: boolean; onCommit: (v: number) => Promise<void> }) {
   const [draft, setDraft] = useState<number | null>(null)
   const sent = useRef<number | null>(null)
@@ -49,6 +50,7 @@ function Slider({ label, value, min, disabled, onCommit }: { label: string; valu
   )
 }
 
+/** Steps the target temperature, and waits briefly after the last tap before sending it. */
 function Temperature({ device, onCommit }: { device: Device; onCommit: (v: number) => Promise<void> }) {
   const { target = 20, min = 5, max = 30, unit = '°C', online } = device.state
   const [draft, setDraft] = useState<number | null>(null)

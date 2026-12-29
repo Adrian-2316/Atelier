@@ -216,6 +216,7 @@ function longestSplit(points: Point[]): Point[] {
   return [...points.slice(0, at + 1), [round((a[0] + b[0]) / 2), round((a[1] + b[1]) / 2)], ...points.slice(at + 1)]
 }
 
+/** A length field that applies on blur or Enter, and accepts a comma as the decimal mark. */
 function Metres({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   const [text, setText] = useState(String(value))
   const done = () => { const n = Number(text.replace(',', '.')); if (Number.isFinite(n) && n !== value) onChange(n) }

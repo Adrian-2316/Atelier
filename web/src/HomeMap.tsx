@@ -20,6 +20,7 @@ const NIGHT: { look: Look; light: Light } = {
   light: { ground: rgb('#172224'), sky: 0.52, sun: 0.14, lamp: [0.72, 0.46, 0.1] },
 }
 
+/** True while the system uses a dark colour scheme. */
 function useNight() {
   const [query] = useState(() => matchMedia('(prefers-color-scheme: dark)'))
   const [night, setNight] = useState(query.matches)
