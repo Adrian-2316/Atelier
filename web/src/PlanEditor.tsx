@@ -2,11 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as PointerDown } from 'react'
 import { area, bounds, carryOpenings, centre, parsePlan, round, wallsOf } from '../../shared/plan.ts'
 import { ROOM_TYPES } from '../../shared/types.ts'
-import type { Floor, HomeSnapshot, Plan, Point, Room, RoomType } from '../../shared/types.ts'
+import type { Floor, Plan, Point, Room, RoomType } from '../../shared/types.ts'
 import { api } from './api.ts'
-import { PlanReader } from './PlanReader.tsx'
 import { Modal, Problem, useAction } from './ui.tsx'
-import { readNotice } from './Welcome.tsx'
 
 const TYPE_NAMES: Record<RoomType, string> = {
   living: 'Living room', kitchen: 'Kitchen', dining: 'Dining room', bedroom: 'Bedroom', bathroom: 'Bathroom', hall: 'Hall', office: 'Office',
@@ -26,20 +24,18 @@ export function newRoom(rooms: Room[]): Room {
 type Selection = { type: 'room' | 'opening'; id: string } | null
 type Drag = { kind: 'corner'; from: Point; start: Floor } | { kind: 'room'; id: string; grab: Point; start: Floor } | null
 
-export function PlanEditor({ start, floor: first, notice, onClose }: { start: Plan; floor?: string; notice?: string; onClose: () => void }) {
+export function PlanEditor({ start, floor: first, onClose }: { start: Plan; floor?: string; onClose: () => void }) {
   const [plan, setPlan] = useState(start)
   const [undo, setUndo] = useState<Plan[]>([])
-  const [message, setMessage] = useState(notice)
   const [floorId, setFloorId] = useState(first ?? start.floors[0]!.id)
   const [selected, setSelected] = useState<Selection>(null)
   const [tool, setTool] = useState<'door' | 'window' | null>(null)
-  const [reading, setReading] = useState<HomeSnapshot | null>(null)
   const [leaving, setLeaving] = useState(false)
   const drag = useRef<Drag>(null)
   const svg = useRef<SVGSVGElement>(null)
   const { busy, error, run, setError } = useAction()
   const floor = plan.floors.find(f => f.id === floorId) ?? plan.floors[0]!
-  const changedPlan = undo.length > 0 || notice !== undefined
+  const changedPlan = undo.length > 0
 
   const put = (next: Floor, p = plan): Plan => ({ floors: p.floors.map(f => (f.id === next.id ? next : f)) })
   const commit = (next: Plan) => { setUndo(u => [...u.slice(-49), plan]); setPlan(next); setError(null) }
@@ -129,7 +125,6 @@ export function PlanEditor({ start, floor: first, notice, onClose }: { start: Pl
           <button type="button" className="primary" disabled={busy || !plan.floors.some(f => f.rooms.length)} onClick={() => void save()}>Save plan</button>
         </div>
       </header>
-      {message && <p className="callout" role="status">{message} <button type="button" className="link" onClick={() => setMessage(undefined)}>Got it</button></p>}
       <Problem>{error}</Problem>
       <div className="editor-body">
         <svg ref={svg} viewBox={frame} data-tool={tool} role="group" aria-label={`Plan of ${floor.name}`} onPointerDown={e => (tool ? addOpening(e) : setSelected(null))} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
@@ -186,18 +181,12 @@ export function PlanEditor({ start, floor: first, notice, onClose }: { start: Pl
                 <h3>Floors</h3>
                 <div className="actions">
                   <button type="button" disabled={plan.floors.length >= 6} onClick={() => { const f: Floor = { id: newId('f'), name: `Floor ${plan.floors.length}`, rooms: [newRoom([])], openings: [] }; commit({ floors: [...plan.floors, f] }); setFloorId(f.id) }}>Draw another floor</button>
-                  <button type="button" disabled={plan.floors.length >= 6 || busy} onClick={() => void run(async () => setReading(await api.home()))}>Read another floor's plan</button>
                   {plan.floors.length > 1 && <button type="button" className="danger" onClick={() => { commit({ floors: plan.floors.filter(f => f.id !== floor.id) }); setFloorId(plan.floors.find(f => f.id !== floor.id)!.id) }}>Delete this floor</button>}
                 </div>
               </section>
             )}
         </aside>
       </div>
-      {reading && (
-        <Modal title="Read another floor" onClose={() => setReading(null)}>
-          <PlanReader home={reading} floorName={`Floor ${plan.floors.length}`} onDraft={({ floor: f, measured }) => { commit({ floors: [...plan.floors, f] }); setFloorId(f.id); setMessage(readNotice(measured)); setReading(null) }} />
-        </Modal>
-      )}
       {leaving && (
         <Modal title="Leave without saving?" onClose={() => setLeaving(false)}>
           <p>Your changes to the plan will be lost.</p>

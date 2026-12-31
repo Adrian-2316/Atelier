@@ -8,7 +8,6 @@ const host = process.env.HOST || '0.0.0.0'
 const app = createApp({
   dataDir: resolve(process.env.DATA_DIR || 'data'),
   webDir: resolve(import.meta.dirname, '../dist'),
-  anthropicKey: process.env.ANTHROPIC_API_KEY || undefined,
   behindProxy: process.env.BEHIND_PROXY === 'true',
 })
 

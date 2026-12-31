@@ -34,36 +34,29 @@ Or with Docker: `docker compose up --build`, then `docker compose logs atelier-h
 
 If something doesn't work, see [docs/troubleshooting.md](docs/troubleshooting.md).
 
-Then, in Settings:
-
-1. **Claude:** add an API key from the [Claude Console](https://platform.claude.com). Reading plans and using the assistant cost API credit.
-2. **Home Assistant:** add its address and a long-lived access token (in Home Assistant: your profile, then Security).
+Then, in Settings, connect **Home Assistant**: add its address and a long-lived access token (in Home Assistant: your profile, then Security).
 
 ## Safety
 
-- The assistant can't do everything on its own. Unlocking a door, opening anything that isn't clearly a blind or similar, heating water above 60 °C or a room above 25 °C, and changing any device that you mark all wait for you to approve them. It spots a garage relay that looks like a plain switch only by its name, so mark such devices yourself. The server enforces this, not the prompt. The exact rules are in [docs/approvals.md](docs/approvals.md).
 - Every command is checked against what the device accepts, whoever sends it.
-- The API key and the Home Assistant token are encrypted in the database and never sent to the browser. The encryption key is in the same data folder, so protect that folder and its backups.
-- Your floor plan, messages and device states go to Anthropic when you use the features that need Claude.
+- The Home Assistant token is encrypted in the database and never sent to the browser. The encryption key is in the same data folder, so protect that folder and its backups.
 - Atelier Home uses plain HTTP, which is only reasonable on a network that you trust. **Don't open its port to the internet.** To reach it from outside, use a VPN such as Tailscale or WireGuard, or a reverse proxy with HTTPS and `BEHIND_PROXY=true` (with Docker, also `BIND=127.0.0.1`, so nobody can go around the proxy). Browsers also need HTTPS to install the app fully; without it, "Add to Home screen" makes a shortcut.
 
 ## How it's built
 
 ```
-browser (React, WebGL 2) ── HTTP + server-sent events ── server (Node) ──┬── Home Assistant
-                                                          SQLite         └── Claude API
+browser (React, WebGL 2) ── HTTP + server-sent events ── server (Node) ──── Home Assistant
+                                                          SQLite
 ```
 
 - `shared/plan.ts` turns room outlines into walls: rooms that touch share one, and doors and windows cut it.
-- `shared/devices.ts` holds the rules for commands and approvals. The buttons and the assistant go through the same check.
-- `server/planner.ts` asks Claude for the plan as structured output in image pixels, then converts it to metres and closes the gaps between rooms.
-- `server/assistant.ts` is the agent loop: at most 12 steps, tools with strict schemas, approvals stored in the database.
+- `shared/devices.ts` holds the rules for commands. Every one is checked there.
 - `server/home-assistant.ts` translates between Home Assistant and Atelier Home, and reads it every 4 seconds.
 - `web/src/gl` draws the house, with no 3D library.
 
 The server has no dependencies outside Node. The browser app uses React.
 
-`npm test` runs the tests against a stand-in Home Assistant and a stand-in Claude API.
+`npm test` runs the tests against a stand-in Home Assistant.
 
 `npm run typecheck` checks the types, and `npm run dev` rebuilds the browser app and restarts the server as you edit.
 
@@ -73,7 +66,6 @@ The environment variables are listed in [docs/configuration.md](docs/configurati
 
 - One account per home.
 - No schedules or automations. Home Assistant is good at those.
-- No PDF upload. Take a screenshot of the plan.
 - No control of a light's colour.
 
 ## License

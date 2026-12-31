@@ -6,6 +6,6 @@
 
 **"Too many tries."** Sign-in attempts are limited. Wait a minute and try again.
 
-**"Could not read the saved ..."** in the console. The saved key or token can't be decrypted with the current `secret.key`. Enter it again in Settings.
+**"Could not read the saved ..."** in the console. The saved token can't be decrypted with the current `secret.key`. Enter it again in Settings.
 
 **A Home Assistant device shows as offline.** Check the Home Assistant connection in Settings, and check in Home Assistant that the device is available.
