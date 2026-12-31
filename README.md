@@ -75,3 +75,7 @@ The environment variables are listed in [docs/configuration.md](docs/configurati
 - No schedules or automations. Home Assistant is good at those.
 - No PDF upload. Take a screenshot of the plan.
 - No control of a light's colour.
+
+## License
+
+[MIT](LICENSE). The DM Sans font in `web/public/fonts` has its own license, the [SIL Open Font License 1.1](web/public/fonts/OFL.txt).
