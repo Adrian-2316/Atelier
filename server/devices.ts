@@ -10,7 +10,7 @@ import { applyCommand, freshState, step } from './simulator.ts'
 
 interface Row {
   id: string; source: Device['source']; external_id: string | null; name: string; kind: DeviceKind; floor_id: string | null
-  room_id: string | null; x: number | null; y: number | null; ask_first: number; state: string
+  room_id: string | null; x: number | null; y: number | null; state: string
 }
 
 const SIM_SECONDS = 2
@@ -40,7 +40,7 @@ export class Devices {
       const state = JSON.parse(r.state) as DeviceState
       this.devices.set(r.id, {
         id: r.id, source: r.source, externalId: r.external_id, name: r.name, kind: r.kind, floorId: r.floor_id, roomId: r.room_id,
-        position: r.x === null || r.y === null ? null : [r.x, r.y], askFirst: r.ask_first === 1,
+        position: r.x === null || r.y === null ? null : [r.x, r.y],
         state: r.source === 'home-assistant' ? { ...state, online: false } : state,
       })
     }
@@ -200,10 +200,10 @@ export class Devices {
     if (!name) throw new HttpError(400, 'Give the device a name.')
     const d: Device = {
       id: randomUUID(), source: body.source === 'home-assistant' ? 'home-assistant' : 'simulated', externalId: found.externalId || null,
-      name, kind: found.kind, askFirst: body.askFirst === true, state: found.state, ...this.place(body),
+      name, kind: found.kind, state: found.state, ...this.place(body),
     }
-    this.db.prepare('insert into devices values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(d.id, d.source, d.externalId, d.name, d.kind, d.floorId, d.roomId,
-      d.position?.[0] ?? null, d.position?.[1] ?? null, Number(d.askFirst), JSON.stringify(d.state))
+    this.db.prepare('insert into devices (id, source, external_id, name, kind, floor_id, room_id, x, y, state) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(d.id, d.source, d.externalId, d.name, d.kind, d.floorId, d.roomId,
+      d.position?.[0] ?? null, d.position?.[1] ?? null, JSON.stringify(d.state))
     this.devices.set(d.id, d)
     this.record(d)
     return d
@@ -212,15 +212,14 @@ export class Devices {
   edit(id: string, body: Record<string, unknown>): Device {
     const d = this.get(id)
     if (typeof body.name === 'string' && body.name.trim()) d.name = body.name.trim().slice(0, 60)
-    if (typeof body.askFirst === 'boolean') d.askFirst = body.askFirst
     if ('floorId' in body) Object.assign(d, this.place(body))
     this.save(d)
     return d
   }
 
   save(d: Device) {
-    this.db.prepare('update devices set name = ?, floor_id = ?, room_id = ?, x = ?, y = ?, ask_first = ? where id = ?')
-      .run(d.name, d.floorId, d.roomId, d.position?.[0] ?? null, d.position?.[1] ?? null, Number(d.askFirst), d.id)
+    this.db.prepare('update devices set name = ?, floor_id = ?, room_id = ?, x = ?, y = ? where id = ?')
+      .run(d.name, d.floorId, d.roomId, d.position?.[0] ?? null, d.position?.[1] ?? null, d.id)
   }
 
   remove(id: string) {

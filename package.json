@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A 3D map and control centre for your home, with an AI assistant",
+  "description": "A 3D map and control centre for your home",
   "engines": { "node": ">=22.18" },
   "scripts": {
     "build": "node build.mjs",

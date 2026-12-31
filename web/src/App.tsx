@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Approval, HomeSnapshot, Plan, ServerEvent } from '../../shared/types.ts'
+import type { HomeSnapshot, Plan, ServerEvent } from '../../shared/types.ts'
 import { api, ApiError } from './api.ts'
-import { Assistant } from './Assistant.tsx'
 import { DevicesPage } from './Devices.tsx'
 import { MapPage } from './MapPage.tsx'
 import { PlanEditor } from './PlanEditor.tsx'
@@ -10,7 +9,7 @@ import { SettingsPage } from './Settings.tsx'
 import { Welcome } from './Welcome.tsx'
 import { Icon, Problem, useAction } from './ui.tsx'
 
-const TABS = [['map', 'Map'], ['devices', 'Devices'], ['chat', 'Assistant'], ['settings', 'Settings']] as const
+const TABS = [['map', 'Map'], ['devices', 'Devices'], ['settings', 'Settings']] as const
 type Tab = (typeof TABS)[number][0]
 
 export function App() {
@@ -53,7 +52,7 @@ function Home({ user, onSignedOut }: { user: string; onSignedOut: () => Promise<
   const [home, setHome] = useState<HomeSnapshot | null>(null)
   const [offline, setOffline] = useState(false)
   const [tab, setTab] = useState<Tab>('map')
-  const [editing, setEditing] = useState<{ plan: Plan; notice?: string; floorId?: string } | null>(null)
+  const [editing, setEditing] = useState<{ plan: Plan; floorId?: string } | null>(null)
   const [room, setRoom] = useState<string | null>(null)
   const [device, setDevice] = useState<string | null>(null)
   const signedOut = useRef(onSignedOut)
@@ -85,7 +84,7 @@ function Home({ user, onSignedOut }: { user: string; onSignedOut: () => Promise<
   }, [])
 
   if (!home) return offline ? <main className="gate"><h1>Atelier Home</h1><Problem>Can't reach your Atelier Home server. Trying again.</Problem></main> : null
-  if (editing) return <PlanEditor start={editing.plan} floor={editing.floorId} notice={editing.notice} onClose={() => { setEditing(null); setTab('map') }} />
+  if (editing) return <PlanEditor start={editing.plan} floor={editing.floorId} onClose={() => { setEditing(null); setTab('map') }} />
 
   const show = (id: string) => { const d = home.devices.find(x => x.id === id); setDevice(id); setRoom(d?.roomId ?? null); setTab('map') }
   return (
@@ -95,38 +94,17 @@ function Home({ user, onSignedOut }: { user: string; onSignedOut: () => Promise<
         <nav aria-label="Main">
           {TABS.map(([id, label]) => (
             <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-              <Icon name={id} />{label}{id === 'chat' && home.approvals.length > 0 && <span className="count" aria-label={`${home.approvals.length} waiting for you`}>{home.approvals.length}</span>}
+              <Icon name={id} />{label}
             </button>
           ))}
         </nav>
       </header>
       {offline && <p className="offline" role="status">Not connected to your home. What you see may be out of date.</p>}
-      {tab !== 'chat' && <div className="approvals-top"><Approvals list={home.approvals} /></div>}
       {tab === 'map' && (home.plan.floors.length
         ? <MapPage home={home} room={room} setRoom={setRoom} device={device} setDevice={setDevice} onEdit={floorId => setEditing({ plan: home.plan, floorId })} />
-        : <Welcome home={home} onPlan={(plan, notice) => setEditing({ plan, notice })} onSettings={() => setTab('settings')} />)}
+        : <Welcome onPlan={plan => setEditing({ plan })} />)}
       {tab === 'devices' && <DevicesPage home={home} onShow={show} onSettings={() => setTab('settings')} />}
-      {tab === 'chat' && <Assistant home={home} onSettings={() => setTab('settings')} />}
       {tab === 'settings' && <SettingsPage home={home} user={user} onSignedOut={onSignedOut} />}
     </div>
-  )
-}
-
-export function Approvals({ list }: { list: Approval[] }) {
-  // Always on the page, even with an empty list: a request that fails is already off the list when its error arrives.
-  const { busy, error, run, setError } = useAction()
-  return (
-    <>
-      {list.map(a => (
-        <section key={a.id} className="approval" aria-label="Needs your approval">
-          <p><strong>{a.label}?</strong> The assistant wants to do this. {a.reason}</p>
-          <div className="actions">
-            <button type="button" className="primary" disabled={busy} onClick={() => void run(() => api.decide(a.id, true))}>{a.label}</button>
-            <button type="button" disabled={busy} onClick={() => void run(() => api.decide(a.id, false))}>Don't</button>
-          </div>
-        </section>
-      ))}
-      {error && <section className="approval failed" role="alert"><p><strong>That didn't work.</strong> {error}</p><button type="button" onClick={() => setError(null)}>OK</button></section>}
-    </>
   )
 }

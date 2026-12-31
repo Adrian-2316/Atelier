@@ -99,10 +99,6 @@ function Details({ device, home, onPlace, onShow }: { device: Device; home: Home
           {home.plan.floors.map(f => <optgroup key={f.id} label={f.name}>{f.rooms.map(r => <option key={r.id} value={`${f.id}/${r.id}`}>{r.name}</option>)}</optgroup>)}
         </select>
       </label>
-      <div className="line">
-        <span>The assistant asks before changing this</span>
-        <Switch on={device.askFirst} label="The assistant asks before changing this" disabled={busy} onChange={askFirst => void run(() => api.editDevice(device.id, { askFirst }))} />
-      </div>
       <div className="actions">
         {onPlace && <button type="button" onClick={onPlace}>Move on the map</button>}
         {onShow && <button type="button" onClick={onShow}>Show on the map</button>}

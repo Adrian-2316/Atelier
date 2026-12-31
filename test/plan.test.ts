@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { area, bounds, carryOpenings, centre, contains, parsePlan, PlanError, snapFloor, wallsOf } from '../shared/plan.ts'
 import type { Floor, Point } from '../shared/types.ts'
-import { jpegSize, toDraft } from '../server/planner.ts'
 
 const rect = (id: string, x: number, y: number, w: number, h: number) => ({ id, name: id, type: 'other' as const, points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]] as Point[] })
 const length = (w: { a: Point; b: Point }) => Math.hypot(w.a[0] - w.b[0], w.a[1] - w.b[1])
@@ -55,28 +54,6 @@ test('bad plans are refused', () => {
   for (const bad of [null, {}, floor([{ id: 'a', points: [[0, 0], [1, 1]] }]), floor([{ id: 'a', points: [[0, 0], [NaN, 0], [1, 1]] }]),
     floor([rect('a', 0, 0, 2, 2), rect('a', 2, 0, 2, 2)]), floor([rect('<b>', 0, 0, 2, 2)]), floor([rect('a', 0, 0, 9e9, 2)])])
     assert.throws(() => parsePlan(bad), PlanError)
-})
-
-test("Claude's pixels become metres that start at zero", () => {
-  const c = (x: number, y: number) => ({ x, y })
-  const { floor, measured } = toDraft({
-    is_floor_plan: true, problem: '', scale: { units: 100, metres: 1, measured: true },
-    rooms: [
-      { name: 'Kitchen', type: 'kitchen', corners: [c(200, 100), c(600, 100), c(600, 400), c(200, 400)] },
-      { name: 'Duct', type: 'other', corners: [c(900, 100), c(930, 100), c(930, 130), c(900, 130)] },
-      { name: 'Hall', type: 'hall', corners: [c(610, 100), c(900, 100), c(900, 400), c(610, 400)] },
-    ],
-    openings: [{ kind: 'door', from: c(605, 200), to: c(605, 290) }],
-  }, 'Ground floor')
-  assert.equal(measured, true)
-  assert.deepEqual(floor.rooms[0]!.points[0], [0, 0])
-  assert.ok(wallsOf(floor).some(w => w.kind === 'door'))
-  assert.throws(() => toDraft({ is_floor_plan: false, problem: 'This is a cat.', scale: { units: 1, metres: 1, measured: false }, rooms: [], openings: [] }, 'x'), /cat/)
-})
-
-test('only JPEG data has a size', () => {
-  assert.equal(jpegSize(Buffer.from('not an image at all')), null)
-  assert.deepEqual(jpegSize(Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0, 100, 1, 44, 3, 0, 0, 0, 0])), { width: 300, height: 100 })
 })
 
 test('the bounds of a floor cover all of its rooms', () => {
