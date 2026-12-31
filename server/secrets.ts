@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { Settings } from './db.ts'
 
 /**
- * Keeps the API key and the Home Assistant token encrypted in the database.
+ * Keeps the Home Assistant token encrypted in the database.
  * The key file sits next to it, so this protects a leaked database or backup
  * of it, not a machine that someone else controls.
  */

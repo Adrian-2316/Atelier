@@ -56,8 +56,6 @@ export interface DeviceState {
   position?: number
   /** False for covers that can only open and close. */
   positionable?: boolean
-  /** What a cover or contact is, such as blind or garage. Missing if the device doesn't say. */
-  category?: string
   locked?: boolean
   /** Anything else the device tells us, such as pressure or battery. */
   info?: Record<string, string | number | boolean>
@@ -72,8 +70,6 @@ export interface Device {
   floorId: string | null
   roomId: string | null
   position: Point | null
-  /** The assistant must ask before changing this device. */
-  askFirst: boolean
   state: DeviceState
 }
 
@@ -84,14 +80,6 @@ export type Command =
   | { type: 'position'; value: number }
   | { type: 'lock'; locked: boolean }
 
-export interface Approval {
-  id: string
-  deviceId: string
-  label: string
-  reason: string
-  createdAt: number
-}
-
 export interface Discovered {
   externalId: string
   name: string
@@ -100,10 +88,7 @@ export interface Discovered {
 }
 
 export interface Status {
-  ai: boolean
   homeAssistant: { configured: boolean; url: string | null; connected: boolean; error: string | null }
-  chatModel: string
-  planModel: string
 }
 
 /** The whole home as the server sends it. */
@@ -111,24 +96,10 @@ export interface HomeSnapshot {
   name: string
   plan: Plan
   devices: Device[]
-  approvals: Approval[]
-  /** The assistant is working on an answer. */
-  chatBusy: boolean
   status: Status
-}
-
-export interface ChatItem {
-  role: 'user' | 'assistant' | 'activity'
-  text: string
 }
 
 /** Either one device's new state or a fresh copy of the home. */
 export type ServerEvent =
   | { type: 'state'; id: string; state: DeviceState }
   | { type: 'home'; home: HomeSnapshot }
-
-export const MODELS = [
-  { id: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6 (fast)' },
-  { id: 'claude-opus-5-6', label: 'Claude Opus 5.6 (most careful)' },
-  { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (cheapest)' },
-] as const

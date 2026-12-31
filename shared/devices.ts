@@ -14,7 +14,7 @@ export function abilities(device: Pick<Device, 'kind' | 'state'>) {
   }
 }
 
-/** Checks a command that came from outside. Every command goes through here: buttons, the assistant and approvals. */
+/** Checks a command that came from outside. Every command goes through here. */
 export function checkCommand(device: Pick<Device, 'kind' | 'state' | 'name'>, input: unknown): Command {
   const c = input as Partial<Record<string, unknown>> | null
   const can = abilities(device)
@@ -37,41 +37,6 @@ export function checkCommand(device: Pick<Device, 'kind' | 'state' | 'name'>, in
   }
   if (c?.type === 'lock' && can.lock && typeof c.locked === 'boolean') return { type: 'lock', locked: c.locked }
   throw new CommandError(`${device.name} can't do that.`)
-}
-
-const celsius = (value: number, unit?: string) => (unit === '°F' ? ((value - 32) * 5) / 9 : value)
-
-/** Covers that let in light, not people. */
-const HARMLESS_COVERS = new Set(['blind', 'shade', 'curtain', 'shutter', 'awning'])
-/** A garage relay often looks like a plain switch, so its name is the only hint. English and Spanish. */
-const WAY_IN = /garage|gate|door|lock|garaje|port[oó]n|puerta|portal|cancela|cochera|cerradura/i
-
-/** Why the assistant must ask a person first, or null when it can go ahead. When a device doesn't say what it is, it asks. */
-export function approvalReason(device: Device, command: Command): string | null {
-  const { kind, state } = device
-  const wayIn = WAY_IN.test(`${device.name} ${device.externalId ?? ''}`)
-  if (device.askFirst) return 'You asked to confirm changes to this device.'
-  if (command.type === 'lock' && !command.locked) return 'This unlocks a door.'
-  if (command.type === 'position' && command.value > 0 && (wayIn || !HARMLESS_COVERS.has(state.category ?? ''))) return 'This may open a way into your home.'
-  if (command.type === 'power' && kind === 'switch' && wayIn) return 'This may open a way into your home.'
-  const heatTo = command.type === 'temperature' ? command.value : command.type === 'power' && command.on ? state.target : undefined
-  if (heatTo !== undefined) {
-    const t = celsius(heatTo, state.unit)
-    if (kind === 'boiler' && t > 60) return 'Water this hot can scald.'
-    if (kind === 'thermostat' && t > 25) return 'That is unusually warm.'
-  }
-  return null
-}
-
-/** A few words saying what a command will do to the named device. */
-export function describe(name: string, c: Command, unit = '°C'): string {
-  switch (c.type) {
-    case 'power': return `Turn ${name} ${c.on ? 'on' : 'off'}`
-    case 'brightness': return `Set ${name} to ${c.value}%`
-    case 'temperature': return `Set ${name} to ${c.value}${unit}`
-    case 'position': return c.value === 0 ? `Close ${name}` : c.value === 100 ? `Open ${name}` : `Open ${name} to ${c.value}%`
-    case 'lock': return `${c.locked ? 'Lock' : 'Unlock'} ${name}`
-  }
 }
 
 /** The one line that sums up a device. */

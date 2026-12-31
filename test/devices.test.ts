@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { checkCommand, CommandError, describe, isActive, summary } from '../shared/devices.ts'
+import { checkCommand, CommandError, isActive, summary } from '../shared/devices.ts'
 
 test('a device is summed up in one short line', () => {
   // Brightness is only mentioned for lights that can be dimmed.
@@ -28,13 +28,4 @@ test('only things worth a glance count as active', () => {
   assert.equal(isActive({ kind: 'boiler', state: { online: true, on: true } }), false)
   // Nothing is known about an offline device.
   assert.equal(isActive({ kind: 'light', state: { online: false, on: true } }), false)
-})
-
-test('commands are described in words', () => {
-  assert.equal(describe('Lamp', { type: 'power', on: false }), 'Turn Lamp off')
-  assert.equal(describe('Boiler', { type: 'temperature', value: 55 }), 'Set Boiler to 55°C')
-  // The two ends of a cover's travel have their own words.
-  assert.equal(describe('Blinds', { type: 'position', value: 0 }), 'Close Blinds')
-  assert.equal(describe('Blinds', { type: 'position', value: 100 }), 'Open Blinds')
-  assert.equal(describe('Blinds', { type: 'position', value: 25 }), 'Open Blinds to 25%')
 })

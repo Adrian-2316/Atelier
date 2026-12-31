@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { fake, start } from './helpers.ts'
-
-const KEY = 'sk-ant-test-0123456789'
-const text = (t: string) => ({ body: { stop_reason: 'end_turn', content: [{ type: 'text', text: t }] } })
-const use = (name: string, input: unknown, id = 'tu_1') => ({ body: { stop_reason: 'tool_use', content: [{ type: 'thinking', thinking: '', signature: 'sig' }, { type: 'tool_use', id, name, input }] } })
+import { openDb } from '../server/db.ts'
+import { Devices } from '../server/devices.ts'
+import { start } from './helpers.ts'
 
 test('only someone with the setup code can claim the home, and only once', async () => {
   const app = await start()
@@ -81,18 +81,6 @@ test('requests from other sites, and files outside the app, are refused', async 
   } finally { app.close() }
 })
 
-test('the API key is encrypted, and never sent back', async () => {
-  const app = await start()
-  try {
-    await app.signIn()
-    const { body } = await app.call('PUT', '/api/settings', { anthropicKey: KEY })
-    assert.equal(body.ai, true)
-    assert.ok(!JSON.stringify(body).includes(KEY))
-    app.server.devices.db.exec('pragma wal_checkpoint(truncate)')
-    assert.ok(!readFileSync(join(app.dataDir, 'home.db')).includes(KEY))
-  } finally { app.close() }
-})
-
 test('the sample home works, and commands are checked', async () => {
   const app = await start()
   try {
@@ -118,78 +106,32 @@ test('the sample home works, and commands are checked', async () => {
   } finally { app.close() }
 })
 
-test('the assistant changes ordinary devices, and waits before it unlocks a door', async () => {
-  let script: { status?: number; body: unknown }[] = []
-  const api = await fake(() => script.shift() ?? text('Done.'))
-  const app = await start({ anthropicUrl: api.url })
+test('a database from a version with the assistant still opens, without the API key and the chat', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'old-'))
   try {
-    await app.signIn()
-    assert.equal((await app.call('POST', '/api/chat', { text: 'hi' })).status, 409)
-    await app.call('POST', '/api/home/sample', {})
-    await app.call('PUT', '/api/settings', { anthropicKey: KEY })
-    const devices = (await app.call('GET', '/api/home')).body.devices
-    const id = (n: string) => devices.find((d: any) => d.name === n).id
-    const state = (n: string) => app.server.devices.get(id(n)).state
-
-    script = [use('get_home', {}), use('control_device', { device_id: id('Kitchen light'), action: 'turn_on', value: null }), text('The kitchen light is on.')]
-    const chat = await app.call('POST', '/api/chat', { text: 'Kitchen light on' })
-    assert.equal(chat.body.at(-1).text, 'The kitchen light is on.')
-    assert.equal(state('Kitchen light').on, true)
-    const last = api.calls.at(-1)!
-    assert.equal(last.headers['x-api-key'], KEY)
-    assert.equal(last.body.messages[1].content[0].type, 'thinking') // passed back unchanged
-
-    for (const [name, action, value] of [['Front door', 'unlock', null], ['Fridge plug', 'turn_off', null], ['Boiler', 'set_temperature', 68]] as const) {
-      const was = JSON.stringify(state(name).locked ?? state(name).target ?? state(name).on)
-      script = [use('control_device', { device_id: id(name), action, value }), text('Please approve it.')]
-      await app.call('POST', '/api/chat', { text: 'go' })
-      assert.match(api.calls.at(-1)!.body.messages.at(-1).content[0].content, /Waiting/)
-      assert.equal(JSON.stringify(state(name).locked ?? state(name).target ?? state(name).on), was)
-    }
-    const approvals = (await app.call('GET', '/api/home')).body.approvals
-    assert.equal(approvals.length, 3)
-    const door = approvals.find((a: any) => a.label === 'Unlock Front door')
-    const twice = await Promise.all([app.call('POST', `/api/approvals/${door.id}`, { approve: true }), app.call('POST', `/api/approvals/${door.id}`, { approve: true })])
-    assert.deepEqual(twice.map(r => r.status).sort(), [200, 404])
-    assert.equal(state('Front door').locked, false)
-    const boiler = approvals.find((a: any) => a.deviceId === id('Boiler'))
-    await app.call('POST', `/api/approvals/${boiler.id}`, { approve: false })
-    assert.equal(state('Boiler').target, 55)
-
-    script = [{ status: 401, body: { error: { message: 'bad key' } } }]
-    assert.match((await app.call('POST', '/api/chat', { text: 'again' })).body.at(-1).error, /API key/)
-    assert.equal(app.server.assistant.busy, false)
-  } finally { app.close(); api.close() }
-})
-
-test('a tool that fails, or does not exist, is reported to the model', async () => {
-  let script: unknown[] = []
-  const api = await fake(() => (script.shift() as any) ?? text('Sorry.'))
-  const app = await start({ anthropicUrl: api.url })
-  try {
-    await app.signIn()
-    await app.call('PUT', '/api/settings', { anthropicKey: KEY })
-    script = [use('control_device', { device_id: 'nope', action: 'turn_on', value: null }), use('launch', {}, 'tu_2')]
-    await app.call('POST', '/api/chat', { text: 'x' })
-    const results = api.calls.at(-1)!.body.messages.flatMap((m: any) => m.content).filter((b: any) => b.type === 'tool_result')
-    assert.deepEqual(results.map((r: any) => r.is_error), [true, true])
-  } finally { app.close(); api.close() }
-})
-
-test('a plan can be read from a description', async () => {
-  const c = (x: number, y: number) => ({ x, y })
-  const api = await fake(() => text(JSON.stringify({
-    is_floor_plan: true, problem: '', scale: { units: 100, metres: 1, measured: true }, openings: [],
-    rooms: [{ name: 'Studio', type: 'living', corners: [c(0, 0), c(500, 0), c(500, 400), c(0, 400)] }],
-  })))
-  const app = await start({ anthropicUrl: api.url })
-  try {
-    await app.signIn()
-    await app.call('PUT', '/api/settings', { anthropicKey: KEY })
-    const { body } = await app.call('POST', '/api/plan/read', { notes: 'One room, 5 by 4 metres' })
-    assert.deepEqual(body.floor.rooms[0].points[2], [5, 4])
-    assert.equal((await app.call('GET', '/api/home')).body.plan.floors.length, 0) // a draft is not saved
-    assert.equal((await app.call('POST', '/api/plan/read', {})).status, 400)
-    assert.equal((await app.call('POST', '/api/plan/read', { image: Buffer.from('nope').toString('base64') })).status, 400)
-  } finally { app.close(); api.close() }
+    const old = new DatabaseSync(join(dir, 'home.db'))
+    old.exec(`
+      create table settings (key text primary key, value text not null);
+      insert into settings values ('home_name', 'Casa'), ('anthropic_key', 'x'), ('chat_model', 'x'), ('plan_model', 'x');
+      create table devices (
+        id text primary key, source text not null, external_id text, name text not null, kind text not null,
+        floor_id text, room_id text, x real, y real, ask_first integer not null default 0, state text not null,
+        unique (source, external_id)
+      );
+      insert into devices values ('d1', 'simulated', null, 'Plug', 'switch', null, null, null, null, 1, '{"online":true,"on":false}');
+      create table chat (id integer primary key, role text not null, content text not null);
+      create table approvals (id text primary key, device_id text not null references devices(id) on delete cascade);
+      insert into approvals values ('a1', 'd1');
+    `)
+    old.close()
+    const db = openDb(dir)
+    try {
+      assert.deepEqual(db.prepare('select key from settings').all().map(r => r.key), ['home_name'])
+      assert.deepEqual(db.prepare("select name from sqlite_master where name in ('chat', 'approvals')").all(), [])
+      const devices = new Devices(db, () => ({ floors: [] }), () => {}, () => {})
+      devices.edit('d1', { name: 'Fridge' })
+      await devices.add({ source: 'simulated', kind: 'light', name: 'Lamp' })
+      assert.deepEqual(db.prepare('select name from devices order by rowid').all().map(r => r.name), ['Fridge', 'Lamp'])
+    } finally { db.close() }
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })

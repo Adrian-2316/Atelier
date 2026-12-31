@@ -2,13 +2,15 @@
   "name": "atelier-home",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
-  "description": "A 3D map and control centre for your home, with an AI assistant",
+  "description": "A 3D map and control centre for your home",
   "engines": { "node": ">=22.18" },
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --watch & node --watch --disable-warning=ExperimentalWarning server/index.ts",
     "start": "node --disable-warning=ExperimentalWarning server/index.ts",
+    "prototype": "node prototype/build.mjs",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

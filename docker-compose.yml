@@ -6,7 +6,6 @@ services:
     volumes: ["atelier-home-data:/data"]
     # Taken from your shell or from a .env file next to this one.
     environment:
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       BEHIND_PROXY: ${BEHIND_PROXY:-false}
     restart: unless-stopped
 volumes:

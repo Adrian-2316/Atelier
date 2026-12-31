@@ -32,13 +32,13 @@ export const SAMPLE_PLAN: Plan = {
   }],
 }
 
-export const SAMPLE_DEVICES: { name: string; kind: DeviceKind; roomId: string; position: [number, number]; askFirst?: boolean }[] = [
+export const SAMPLE_DEVICES: { name: string; kind: DeviceKind; roomId: string; position: [number, number] }[] = [
   { name: 'Ceiling light', kind: 'light', roomId: 'living', position: [2.7, 1.7] },
   { name: 'Reading lamp', kind: 'light', roomId: 'living', position: [0.8, 3.8] },
   { name: 'Thermostat', kind: 'thermostat', roomId: 'living', position: [4.7, 3] },
   { name: 'Blinds', kind: 'cover', roomId: 'living', position: [2.7, 0.4] },
   { name: 'Kitchen light', kind: 'light', roomId: 'kitchen', position: [7.1, 1.4] },
-  { name: 'Fridge plug', kind: 'switch', roomId: 'kitchen', position: [8.2, 2.7], askFirst: true },
+  { name: 'Fridge plug', kind: 'switch', roomId: 'kitchen', position: [8.2, 2.7] },
   { name: 'Boiler', kind: 'boiler', roomId: 'utility', position: [9.85, 1.2] },
   { name: 'Front door', kind: 'lock', roomId: 'hall', position: [10.4, 4] },
   { name: 'Bedroom light', kind: 'light', roomId: 'bedroom', position: [2, 6.3] },

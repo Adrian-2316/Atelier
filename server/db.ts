@@ -20,18 +20,17 @@ export function openDb(dataDir: string): Db {
     create table if not exists settings (key text primary key, value text not null);
     create table if not exists devices (
       id text primary key, source text not null, external_id text, name text not null, kind text not null,
-      floor_id text, room_id text, x real, y real, ask_first integer not null default 0, state text not null,
+      floor_id text, room_id text, x real, y real, state text not null,
       unique (source, external_id)
     );
     create table if not exists readings (
       device_id text not null references devices(id) on delete cascade, at integer not null, value real not null,
       primary key (device_id, at)
     ) without rowid;
-    create table if not exists chat (id integer primary key, role text not null, content text not null);
-    create table if not exists approvals (
-      id text primary key, device_id text not null references devices(id) on delete cascade, command text not null,
-      label text not null, reason text not null, created integer not null
-    );
+    -- Left over from versions that had an assistant, including its API key.
+    drop table if exists chat;
+    drop table if exists approvals;
+    delete from settings where key in ('anthropic_key', 'chat_model', 'plan_model');
   `)
   return db
 }

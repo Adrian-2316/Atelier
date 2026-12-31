@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { DeviceKind } from '../../shared/types.ts'
 
-const PATHS: Record<DeviceKind | 'map' | 'devices' | 'chat' | 'settings' | 'back' | 'above' | 'plus' | 'minus' | 'reset', ReactNode> = {
+const PATHS: Record<DeviceKind | 'map' | 'devices' | 'settings' | 'back' | 'above' | 'plus' | 'minus' | 'reset', ReactNode> = {
   light: <><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1 .9 1.7h5.4c0-.7.3-1.2.9-1.7A6 6 0 0 0 12 3Z" /></>,
   switch: <><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0ZM12 16v5" /></>,
   thermostat: <><path d="M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0Z" /><path d="M12 9v8" /></>,
@@ -15,7 +15,6 @@ const PATHS: Record<DeviceKind | 'map' | 'devices' | 'chat' | 'settings' | 'back
   media: <><path d="M4 9v6h4l5 4V5L8 9ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" /></>,
   map: <><path d="M4 11 12 4l8 7v9H4ZM12 12v8M12 15h8" /></>,
   devices: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
-  chat: <><path d="M4 5h16v11H11l-4 4v-4H4Z" /></>,
   settings: <><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" /></>,
   back: <path d="M15 5l-7 7 7 7" />,
   above: <><path d="M4 4h16v16H4ZM12 4v9M4 13h16" /></>,
