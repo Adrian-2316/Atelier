@@ -1,22 +1,34 @@
 # Atelier Home
 
-A 3D map of your home that you can control. Give it a floor plan and Claude builds the map. Then put your lights, heating, boiler and other devices on it, and run them from your computer or phone, or by asking the assistant.
+**See your whole home in 3D, and run it from there.** Draw your floor plan, put your lights, thermostats, blinds and locks where they really are, and tap a room to control what's in it, from a computer or a phone.
 
-![The map, with the living room lit](docs/map.png)
+![The 3D map of an invented flat, with the living room selected and three rooms lit](docs/map.png)
 
-| The plan editor | On a phone | The assistant asks before it unlocks a door |
+Smart home apps tend to give you lists of devices. But you know your home as a place. Atelier Home draws that place, so finding the hall light means looking at the hall.
+
+| The plan editor | Every device, by room | On a phone, in the dark |
 | --- | --- | --- |
-| ![Editing a room's corners](docs/editor.png) | ![The map in dark mode](docs/phone.png) | ![An unlock request waiting for approval](docs/assistant.png) |
+| ![Editing the kitchen's corners on the flat plan](docs/editor.png) | ![The list of devices grouped by room](docs/devices.png) | ![The 3D map in dark mode](docs/phone.png) |
 
-## What it does
+These are screenshots of the app running its sample home: an invented flat with simulated devices. The menu is cropped out.
 
-- **Reads your floor plan.** Upload a photo, scan or screenshot, or describe your home in words. Claude traces the rooms, doors and windows, and you correct them in an editor. You can also draw the plan yourself. A home can have up to six floors.
-- **Shows your home in 3D.** Rooms light up when their lights are on. Tap a room or a device to control it.
-- **Controls real devices through [Home Assistant](https://www.home-assistant.io).** Lights, plugs, thermostats, boilers, sensors, blinds, locks, fans and media players. Atelier Home shows whatever else a device reports, such as water pressure or battery.
-- **Has an assistant.** Ask "how is the boiler doing?" or "turn everything off". It uses Claude with tools that read and change your devices.
-- **Works on phones.** It's a web app that you can install on the home screen.
+## What works today
 
-With no devices, "Try a sample home" gives you an invented flat with simulated ones. They are always marked as simulated.
+- **Draw it yourself.** Add rooms, drag their corners, and put in doors and windows. Rooms that touch share a wall. A home can have up to six floors.
+- **The plan becomes a 3D map.** The app builds it from your drawing, with its own WebGL 2 renderer. Rooms light up when their lights are on. Turn it, zoom in, or look from above.
+- **Control what's in each room.** Lights, plugs, thermostats, boilers, sensors, blinds, locks, fans and media players, through [Home Assistant](https://www.home-assistant.io).
+- **Use it on your phone.** It's a web app that you can add to the home screen, with a dark mode.
+- **Look around first.** "Try a sample home" needs no devices. Simulated ones are always marked as simulated.
+
+## Where it's going
+
+The hard part of a 3D home is getting *your* home into it. Today you draw it by eye. The proposed next step lets you trace a picture of your plan at its true size, and adds radiators as real objects on the walls.
+
+| Trace a picture, then type exact wall lengths | Radiators on the walls, red while they heat |
+| --- | --- |
+| ![Prototype: a flat half traced over a picture, rising in 3D beside it](docs/prototype/rooms.png) | ![Prototype: the finished flat, with the living room heating](docs/prototype/use.png) |
+
+**These two are a design prototype, not the app.** To try it, run `npm install` and `npm run prototype`, then open `dist/prototype.html`. The idea is explained in [docs/prototype.md](docs/prototype.md).
 
 ## Run it
 
